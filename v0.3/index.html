@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salahudin Tech | V0.3.0</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#091425;
+  --panel:#101e31;
+  --field:#0d192a;
+  --border:#263a54;
+  --text:#f3f6ff;
+  --muted:#9bafc7;
+  --blue:#3975ff;
+  --cyan:#48c9e5;
+}
+[data-theme="light"] {
+  color-scheme:light;
+  --bg:#edf3fc;
+  --panel:#ffffff;
+  --field:#f4f7fc;
+  --border:#d2dfef;
+  --text:#102039;
+  --muted:#52657d;
+  --blue:#2459de;
+  --cyan:#078ca6;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input {font:inherit}
+button {cursor:pointer;color:var(--text)}
+button:focus-visible,input:focus-visible {
+  outline:2px solid var(--cyan);outline-offset:3px;
+}
+button,input {
+  border:1px solid var(--border);border-radius:13px;
+}
+button {background:var(--panel);padding:12px}
+input {
+  width:100%;padding:14px;background:var(--field);
+  color:var(--text);min-width:0;
+}
+header {
+  padding:17px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+}
+.brand {display:flex;align-items:center;gap:12px}
+.logo {
+  width:46px;height:46px;border-radius:15px;
+  display:grid;place-items:center;font-size:20px;
+  font-weight:900;color:white;position:relative;
+  background:linear-gradient(135deg,#2853ff,#45c5db);
+}
+.logo:after {
+  content:"";position:absolute;bottom:-5px;left:9px;
+  border-top:11px solid #3679ef;border-right:11px solid transparent;
+}
+small,.muted {color:var(--muted)}
+h1,h2,h3,p {margin:0}
+.hero {max-width:1160px;margin:auto;padding:26px 18px 18px}
+.tag {
+  color:var(--cyan);font-size:11px;letter-spacing:2px;
+  font-weight:800;margin-bottom:12px;
+}
+h1 {font-size:32px;letter-spacing:-1px;margin-bottom:9px}
+.notice {
+  padding:13px;margin-top:18px;border:1px solid var(--border);
+  border-radius:14px;color:var(--muted);font-size:13px;
+  line-height:1.6;background:var(--panel);
+}
+.workspace {
+  max-width:1120px;margin:0 auto;padding:12px;display:grid;
+  grid-template-columns:330px minmax(0,1fr);gap:12px;
+}
+.panel {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;min-width:0;
+}
+.listtop {padding:20px}
+.listtop h2 {margin-bottom:5px}
+.search {margin-top:18px}
+.filters {display:flex;gap:7px;margin-top:11px}
+.filters button {flex:1;font-size:12px;padding:10px 5px}
+.filters button.active {
+  border-color:var(--blue);color:var(--cyan);
+}
+.contact {
+  display:flex;width:100%;align-items:center;gap:12px;
+  border:0;border-radius:0;text-align:left;
+  border-top:1px solid var(--border);padding:17px;
+}
+.contact.selected {background:var(--field)}
+.avatar {
+  width:48px;height:48px;border-radius:17px;
+  display:grid;place-items:center;flex-shrink:0;
+  color:white;font-weight:800;font-size:19px;
+}
+.details {min-width:0;flex:1}
+.details strong {display:block;margin-bottom:5px}
+.preview {
+  white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:13px;color:var(--muted)
+}
+.contact time {color:var(--muted);font-size:11px}
+.chat {display:flex;flex-direction:column;min-height:570px}
+.chathead {
+  display:flex;align-items:center;gap:10px;
+  padding:15px;border-bottom:1px solid var(--border);
+}
+.back {display:none}
+.actions {display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.actions button {font-size:12px}
+.messages {
+  height:340px;overflow-y:auto;padding:18px;
+  background:var(--field);
+}
+.day {text-align:center;color:var(--muted);font-size:12px;margin-bottom:18px}
+.msg {
+  width:fit-content;max-width:85%;padding:13px;
+  border:1px solid var(--border);border-radius:17px 17px 17px 4px;
+  background:var(--panel);margin-bottom:13px;
+}
+.msg.mine {
+  margin-left:auto;border-radius:17px 17px 4px 17px;
+  background:linear-gradient(135deg,#234ec5,#096d8d);
+  color:white;border:0;
+}
+.msg p {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.msg small {font-size:10px}
+.mine small {color:#dceaff}
+.meta {display:flex;align-items:center;gap:12px;margin-top:8px}
+.meta button {
+  border:0;background:transparent;color:inherit;
+  padding:3px;font-size:11px;
+}
+.quote {
+  font-size:12px;border-left:3px solid var(--cyan);
+  padding:8px;margin-bottom:8px;
+  background:rgba(120,160,200,.12);overflow-wrap:anywhere;
+}
+.replybar {
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:13px;
+}
+.replybar span {flex:1;overflow-wrap:anywhere}
+[hidden] {display:none!important}
+.composer {
+  display:flex;gap:9px;padding:14px;margin-top:auto;
+  border-top:1px solid var(--border);
+}
+.primary {
+  border:0;color:white;font-weight:700;
+  background:linear-gradient(110deg,#2856f5,#008fac);
+}
+.status {padding:0 14px 14px;font-size:12px;color:var(--muted)}
+footer {
+  padding:25px 15px;text-align:center;
+  font-size:12px;color:var(--muted);line-height:1.9;
+}
+footer a {color:var(--blue)}
+dialog {
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-radius:20px;
+  width:min(92%,480px);max-height:80vh;padding:22px;
+}
+dialog::backdrop {background:#0009}
+dialog p {font-size:13px;line-height:1.5;margin:12px 0}
+.evidence {max-height:220px;overflow:auto}
+.evidence label {
+  display:flex;gap:10px;padding:12px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;overflow-wrap:anywhere;
+}
+.evidence input {width:auto}
+.dialogbuttons {display:flex;gap:8px;margin-top:18px}
+.dialogbuttons button {flex:1}
+.empty {padding:25px;color:var(--muted)}
+@media(max-width:700px) {
+  .workspace {grid-template-columns:1fr}
+  .workspace:not(.opened) .chat {display:none}
+  .workspace.opened .sidebar {display:none}
+  .back {display:block}
+  .chat {min-height:520px}
+  .messages {height:340px}
+  h1 {font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">ST</div>
+    <div>
+      <strong>Salahudin Tech</strong><br>
+      <small>Messaging Studio</small>
+    </div>
+  </div>
+  <button id="theme">Light mode</button>
+</header>
+
+<section class="hero">
+  <div class="tag">V0.3.0 · DEVELOPMENT PREVIEW</div>
+  <h1>Connect without boundaries.</h1>
+  <p class="muted">Your conversations. Your world.</p>
+  <div class="notice">
+    Interactive public prototype. All contacts are fictional.
+    Use demonstration messages only. No real messages, reports
+    or personal information are transmitted. Reloading resets the demo.
+  </div>
+</section>
+
+<main class="workspace" id="workspace">
+  <section class="panel sidebar">
+    <div class="listtop">
+      <h2>Conversations</h2>
+      <small>Your ST communication space</small>
+      <input class="search" id="search" placeholder="Search conversations"
+        aria-label="Search conversations">
+      <div class="filters">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="personal">Personal</button>
+        <button data-filter="group">Groups</button>
+      </div>
+    </div>
+    <div id="contacts"></div>
+  </section>
+
+  <section class="panel chat">
+    <div class="chathead">
+      <button class="back" id="back" aria-label="Back to conversations">←</button>
+      <div class="avatar" id="chatAvatar">A</div>
+      <div class="details">
+        <strong id="chatName"></strong>
+        <small id="chatInfo"></small>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="block">Block contact</button>
+      <button id="report">Report conversation</button>
+    </div>
+
+    <div class="messages" id="messages">
+    </div>
+
+    <div class="replybar" id="replybar" hidden>
+      <span id="replytext"></span>
+      <button id="cancelReply" aria-label="Cancel reply">×</button>
+    </div>
+
+    <form class="composer" id="composer">
+      <input id="messageInput"
+        placeholder="Write a demo message..."
+        aria-label="Demo message"
+        maxlength="1000" autocomplete="off">
+      <button class="primary" id="send" type="submit">Send →</button>
+    </form>
+    <div class="status" id="status" aria-live="polite">
+      Local demonstration only.
+    </div>
+  </section>
+</main>
+
+<footer>
+  Designed by Salahudin Naqshbandi<br>
+  Developed by Salahudin Tech<br>
+  Designed in Afghanistan 🇦🇫<br>
+  © 2026 Salahudin Tech<br>
+  <a href="../">V0.1.0</a> ·
+  <a href="../v0.2/">V0.2.0</a>
+</footer>
+
+<dialog id="reportDialog">
+  <h2>Report conversation</h2>
+  <p>
+    Simulation only. Select any relevant recent messages you
+    voluntarily want to include, up to 20. Nothing is submitted
+    to a server or administrator.
+  </p>
+  <div id="evidence" class="evidence"></div>
+  <div class="dialogbuttons">
+    <button id="closeReport">Cancel</button>
+    <button class="primary" id="confirmReport">Confirm demo report</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const chats = [
+  {
+    id:1,name:"Alex Morgan",initials:"AM",color:"#356bf0",
+    type:"personal",blocked:false,
+    messages:[
+      {from:"Alex Morgan",text:"Welcome to Salahudin Tech!",time:"10:00 AM"},
+      {from:"You",text:"Great to be here!",time:"10:01 AM"},
+      {from:"Alex Morgan",text:"This is our first demonstration conversation.",time:"10:02 AM"}
+    ]
+  },
+  {
+    id:2,name:"Maya Noor",initials:"MN",color:"#008e94",
+    type:"personal",blocked:false,
+    messages:[
+      {from:"Maya Noor",text:"Hello! How is your day going?",time:"9:35 AM"}
+    ]
+  },
+  {
+    id:3,name:"ST Project Team",initials:"ST",color:"#7953cf",
+    type:"group",blocked:false,
+    messages:[
+      {from:"Maya Noor",text:"Welcome to the demo project group.",time:"9:10 AM"},
+      {from:"Alex Morgan",text:"Let's build something great.",time:"9:12 AM"}
+    ]
+  },
+  {
+    id:4,name:"Global Business Demo",initials:"GB",color:"#b47e2b",
+    type:"group",blocked:false,
+    messages:[
+      {from:"Demo Member",text:"Welcome to the business discussion.",time:"8:45 AM"}
+    ]
+  },
+  {
+    id:5,name:"Daniel Reed",initials:"DR",color:"#487797",
+    type:"personal",blocked:false,
+    messages:[
+      {from:"Daniel Reed",text:"Looking forward to the next ST update!",time:"8:30 AM"}
+    ]
+  }
+];
+
+let selected = chats[0];
+let filter = "all";
+let replying = null;
+
+function element(tag,className,text) {
+  const node = document.createElement(tag);
+  if(className) node.className = className;
+  if(text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderContacts() {
+  const container = $("contacts");
+  container.replaceChildren();
+  const query = $("search").value.toLowerCase().trim();
+
+  const results = chats.filter(c =>
+    c.name.toLowerCase().includes(query) &&
+    (filter === "all" || c.type === filter)
+  );
+
+  if(!results.length) {
+    container.append(element("p","empty","No matching conversations."));
+    return;
+  }
+
+  results.forEach(c => {
+    const button = element("button","contact" +
+      (c.id === selected.id ? " selected" : ""));
+
+    const avatar = element("div","avatar",c.initials);
+    avatar.style.background = c.color;
+
+    const details = element("div","details");
+    const last = c.messages[c.messages.length-1];
+
+    details.append(
+      element("strong","",c.name),
+      element("div","preview",
+        c.blocked ? "Blocked in demo" : last.text)
+    );
+
+    button.append(
+      avatar,details,element("time","",last.time)
+    );
+
+    button.onclick = () => {
+      selected = c;
+      cancelReply();
+      $("messageInput").value = "";
+      $("workspace").classList.add("opened");
+      renderChat();
+      renderContacts();
+    };
+
+    container.append(button);
+  });
+}
+
+function cancelReply() {
+  replying = null;
+  $("replybar").hidden = true;
+}
+
+function renderChat() {
+  $("chatName").textContent = selected.name;
+  $("chatAvatar").textContent = selected.initials;
+  $("chatAvatar").style.background = selected.color;
+
+  $("chatInfo").textContent = selected.type === "group"
+    ? "Fictional group" : "Fictional contact";
+
+  $("block").hidden = selected.type === "group";
+  $("block").textContent = selected.blocked
+    ? "Unblock contact" : "Block contact";
+
+  $("send").disabled = selected.blocked;
+  $("messageInput").disabled = selected.blocked;
+
+  $("status").textContent = selected.blocked
+    ? "Contact blocked in this demo."
+    : "Local demonstration only.";
+
+  const box = $("messages");
+  box.replaceChildren();
+  box.append(element("div","day","DEMO CONVERSATION"));
+
+  selected.messages.forEach(m => {
+    const bubble = element("article","msg" +
+      (m.from === "You" ? " mine" : ""));
+
+    if(selected.type === "group" && m.from !== "You") {
+      bubble.append(element("small","",m.from));
+    }
+
+    if(m.reply) {
+      bubble.append(element("div","quote",m.reply));
+    }
+
+    bubble.append(element("p","",m.text));
+
+    const meta = element("div","meta");
+    const reply = element("button","","Reply");
+    reply.type = "button";
+    reply.disabled = selected.blocked;
+
+    reply.onclick = () => {
+      replying = m;
+      $("replytext").textContent =
+        "Replying to " + m.from + ": " + m.text.slice(0,100);
+      $("replybar").hidden = false;
+      $("messageInput").focus();
+    };
+
+    meta.append(element("small","",m.time),reply);
+    bubble.append(meta);
+    box.append(bubble);
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+$("search").addEventListener("input",renderContacts);
+
+document.querySelectorAll("[data-filter]").forEach(button => {
+  button.onclick = () => {
+    filter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b =>
+      b.classList.toggle("active",b === button)
+    );
+    renderContacts();
+  };
+});
+
+$("back").onclick = () =>
+  $("workspace").classList.remove("opened");
+
+$("cancelReply").onclick = cancelReply;
+
+$("composer").addEventListener("submit",event => {
+  event.preventDefault();
+
+  const text = $("messageInput").value.trim();
+
+  if(!text || selected.blocked) return;
+
+  const message = {
+    from:"You",
+    text:text,
+    time:new Date().toLocaleTimeString([],{
+      hour:"2-digit",minute:"2-digit"
+    })
+  };
+
+  if(replying) {
+    message.reply = replying.from + ": " + replying.text;
+  }
+
+  selected.messages.push(message);
+  $("messageInput").value = "";
+  cancelReply();
+  renderChat();
+  renderContacts();
+  $("status").textContent = "Demo message added. Not transmitted.";
+});
+
+$("block").onclick = () => {
+  if(selected.type === "group") return;
+
+  if(!selected.blocked &&
+    !confirm("Block this fictional contact in the demo?")) return;
+
+  selected.blocked = !selected.blocked;
+  cancelReply();
+  renderChat();
+  renderContacts();
+};
+
+$("report").onclick = () => {
+  const box = $("evidence");
+  box.replaceChildren();
+
+  selected.messages.slice(-20).forEach(m => {
+    const label = element("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    label.append(
+      checkbox,
+      element("span","",m.from + ": " + m.text)
+    );
+
+    box.append(label);
+  });
+
+  $("reportDialog").showModal();
+};
+
+$("closeReport").onclick = () => $("reportDialog").close();
+
+$("confirmReport").onclick = () => {
+  const count = $("evidence").querySelectorAll("input:checked").length;
+  $("reportDialog").close();
+  $("evidence").replaceChildren();
+  $("status").textContent =
+    "Demo report confirmed with " + count +
+    " selected messages. Nothing transmitted.";
+};
+
+$("theme").onclick = () => {
+  const light = document.documentElement.dataset.theme === "light";
+
+  document.documentElement.dataset.theme = light ? "dark" : "light";
+  $("theme").textContent = light ? "Light mode" : "Dark mode";
+};
+
+renderContacts();
+renderChat();
+</script>
+</body>
+</html>

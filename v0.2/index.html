@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081322">
+<meta name="referrer" content="no-referrer">
+<title>Salahudin Tech V0.2.0</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#081322;
+  --panel:#111f33;
+  --field:#0c1829;
+  --text:#f4f7ff;
+  --muted:#a1b4ce;
+  --border:#253b56;
+  --blue:#367bff;
+  --cyan:#13c8ec;
+  --error:#ff8585;
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#edf3fc;
+  --panel:#ffffff;
+  --field:#f4f7fc;
+  --text:#11243e;
+  --muted:#536780;
+  --border:#cfdaea;
+  --blue:#245bd8;
+  --cyan:#007eae;
+  --error:#b92335;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100dvh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:radial-gradient(ellipse at top,#246bff15,transparent 55%),var(--bg);
+}
+header{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  padding:18px 20px;
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750}
+.logo{
+  width:42px;height:42px;
+  display:grid;place-items:center;
+  position:relative;border-radius:13px;
+  background:linear-gradient(135deg,#2458ff,#17bddd);
+  color:white;font-size:19px;font-weight:900;
+}
+.logo:after{
+  content:"";position:absolute;
+  left:9px;bottom:-5px;
+  border-top:9px solid #367bff;
+  border-right:9px solid transparent;
+}
+main{max-width:480px;margin:auto;padding:26px 18px}
+.hero{text-align:center;margin:8px 0 24px}
+.biglogo{width:86px;height:86px;font-size:34px;border-radius:25px;margin:0 auto 20px}
+h1{font-size:30px;letter-spacing:-1px;margin:12px 0}
+h2{font-size:24px;margin:8px 0 14px}
+p{color:var(--muted);line-height:1.65;font-size:14px}
+.badge{
+  display:inline-block;border:1px solid var(--blue);
+  border-radius:30px;padding:7px 14px;
+  font-size:11px;letter-spacing:1.5px;
+  color:var(--blue);font-weight:700;
+}
+.notice{
+  background:#367bff12;
+  border:1px solid var(--border);
+  padding:13px;border-radius:12px;
+  font-size:12px;color:var(--muted);
+  line-height:1.6;margin-bottom:18px;
+}
+.card{
+  padding:24px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--panel);
+  box-shadow:0 20px 60px #00000015;
+}
+.steps{display:flex;gap:7px;margin:0 0 10px}
+.steps span{flex:1;height:4px;background:var(--border);border-radius:10px}
+.steps span.active{background:linear-gradient(90deg,#367bff,#13c8ec)}
+#stepLabel{font-size:12px;color:var(--muted);margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:650;margin:16px 0 8px}
+input,select{
+  width:100%;padding:15px;font:inherit;
+  font-size:16px;border:1px solid var(--border);
+  border-radius:12px;
+  outline:none;background:var(--field);
+  color:var(--text);
+}
+input:focus,select:focus{border-color:var(--blue)}
+button,a{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{
+  outline:3px solid var(--cyan);
+  outline-offset:3px;
+}
+.primary{
+  width:100%;padding:16px;
+  border:0;border-radius:14px;
+  background:linear-gradient(110deg,#2458ff,#008cae);
+  color:white;font-size:16px;font-weight:750;
+  margin-top:22px;
+}
+.secondary{
+  padding:12px 18px;border:1px solid var(--border);
+  border-radius:12px;color:var(--text);
+  background:var(--field);
+}
+.back{
+  background:none;border:0;color:var(--blue);
+  padding:15px 0;font-size:14px;
+}
+.number{
+  display:flex;gap:10px;
+  align-items:center;
+  border:1px solid var(--border);
+  border-radius:12px;padding:15px;
+  background:var(--field);
+}
+#dial{font-weight:750;color:var(--cyan)}
+#otp{letter-spacing:9px;font-size:23px;text-align:center}
+.testcode{
+  text-align:center;padding:14px;
+  margin:16px 0;
+  border-radius:12px;background:var(--field);
+  border:1px dashed var(--border);
+}
+.testcode strong{
+  display:block;letter-spacing:7px;
+  font-size:25px;color:var(--cyan);margin-top:5px;
+}
+.error{color:var(--error);font-size:13px;min-height:18px}
+.avatar-row{display:flex;gap:10px;margin:15px 0}
+.avatar{
+  width:58px;height:58px;
+  border-radius:50%;border:3px solid transparent;
+  color:white;font-size:25px;font-weight:bold;
+}
+.avatar[aria-pressed="true"]{border-color:var(--cyan)}
+.a1{background:#2458d9}
+.a2{background:#008d91}
+.a3{background:#7554cc}
+.account-options{display:grid;gap:12px}
+.option{
+  display:flex;align-items:center;
+  gap:11px;border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin:0;
+}
+.option input{width:auto;accent-color:var(--blue)}
+.option small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
+.profile{text-align:center;padding:10px 0}
+#profileAvatar{
+  margin:auto;width:74px;height:74px;
+  display:grid;place-items:center;
+  border-radius:50%;font-size:29px;
+  font-weight:800;color:white;
+}
+.module{
+  padding:15px;border:1px solid var(--border);
+  border-radius:13px;margin-top:12px;
+}
+.module small{display:block;color:var(--muted);margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;padding:0 20px 30px}
+footer a{color:var(--blue)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">ST</div>
+    <span>Salahudin Tech</span>
+  </div>
+  <button class="secondary" id="theme" type="button">Light mode</button>
+</header>
+<main>
+  <div class="hero">
+    <div class="logo biglogo">ST</div>
+    <span class="badge">V0.2.0 ACCOUNT DEMO</span>
+    <h1>Connect without boundaries.</h1>
+    <p>Your journey begins here.</p>
+  </div>
+
+  <div class="notice">
+    Public development prototype. Use fictional information only.
+    No real SMS, account creation, or data transmission occurs.
+    Information resets when this page is reloaded.
+  </div>
+
+  <div class="card">
+    <div class="steps" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div id="stepLabel"></div>
+
+    <section id="step1">
+      <h2>Create your account</h2>
+      <p>Select a country to explore the registration process.</p>
+      <label for="country">Country or region</label>
+      <select id="country">
+        <option data-code="+93">Afghanistan</option>
+        <option data-code="+61">Australia</option>
+        <option data-code="+880">Bangladesh</option>
+        <option data-code="+1">Canada</option>
+        <option data-code="+86">China</option>
+        <option data-code="+20">Egypt</option>
+        <option data-code="+33">France</option>
+        <option data-code="+49">Germany</option>
+        <option data-code="+91">India</option>
+        <option data-code="+62">Indonesia</option>
+        <option data-code="+98">Iran</option>
+        <option data-code="+964">Iraq</option>
+        <option data-code="+39">Italy</option>
+        <option data-code="+81">Japan</option>
+        <option data-code="+7">Kazakhstan</option>
+        <option data-code="+965">Kuwait</option>
+        <option data-code="+60">Malaysia</option>
+        <option data-code="+92">Pakistan</option>
+        <option data-code="+974">Qatar</option>
+        <option data-code="+7">Russia</option>
+        <option data-code="+966">Saudi Arabia</option>
+        <option data-code="+27">South Africa</option>
+        <option data-code="+82">South Korea</option>
+        <option data-code="+34">Spain</option>
+        <option data-code="+992">Tajikistan</option>
+        <option data-code="+90">Türkiye</option>
+        <option data-code="+971">United Arab Emirates</option>
+        <option data-code="+44">United Kingdom</option>
+        <option data-code="+1">United States</option>
+        <option data-code="+998">Uzbekistan</option>
+      </select>
+      <label>Simulated phone number</label>
+      <div class="number">
+        <span id="dial">+93</span>
+        <span>XXX XXX 0100</span>
+      </div>
+      <p>30 example countries are available in this demo.</p>
+      <button class="primary" id="send" type="button">
+        Continue →
+      </button>
+    </section>
+
+    <section id="step2" hidden>
+      <h2>Verify your number</h2>
+      <p>Enter the test code shown below to simulate verification.</p>
+      <div class="testcode">
+        <small>SIMULATED VERIFICATION CODE</small>
+        <strong>482731</strong>
+      </div>
+      <label for="otp">Six-digit test code</label>
+      <input id="otp" type="text"
+        inputmode="numeric" maxlength="6"
+        autocomplete="off" placeholder="000000">
+      <div id="otpError" class="error" aria-live="polite"></div>
+      <button class="primary" id="verify" type="button">
+        Verify & continue →
+      </button>
+      <button class="back" id="back1" type="button">
+        ← Change country
+      </button>
+    </section>
+
+    <section id="step3" hidden>
+      <h2>Make it yours</h2>
+      <p>Customize your fictional demo profile.</p>
+      <label>Choose your avatar</label>
+      <div class="avatar-row">
+        <button type="button" class="avatar a1" aria-label="Blue avatar" aria-pressed="true" data-color="#2458d9">A</button>
+        <button type="button" class="avatar a2" aria-label="Teal avatar" aria-pressed="false" data-color="#008d91">A</button>
+        <button type="button" class="avatar a3" aria-label="Purple avatar" aria-pressed="false" data-color="#7554cc">A</button>
+      </div>
+      <label for="name">Demo display name</label>
+      <input id="name" maxlength="32" value="Alex Demo" autocomplete="off">
+      <label>Account type</label>
+      <div class="account-options">
+        <label class="option">
+          <input type="radio" name="type" value="Personal" checked>
+          <span>Personal<small>Connect with friends and family.</small></span>
+        </label>
+        <label class="option">
+          <input type="radio" name="type" value="Business">
+          <span>Business<small>Explore products and business tools.</small></span>
+        </label>
+      </div>
+      <div id="nameError" class="error" aria-live="polite"></div>
+      <button class="primary" id="create" type="button">
+        Create demo profile →
+      </button>
+      <button class="back" id="back2" type="button">
+        ← Back
+      </button>
+    </section>
+
+    <section id="step4" hidden>
+      <div class="profile">
+        <div id="profileAvatar">A</div>
+        <h2 id="welcomeName"></h2>
+        <p id="accountDetails"></p>
+        <span class="badge">DEMO PROFILE READY</span>
+      </div>
+      <h2>Your workspace</h2>
+      <div class="module">
+        💬 Messaging
+        <small>Planned for V0.3.0</small>
+      </div>
+      <div class="module">
+        📞 Voice & Video
+        <small>Coming in a future version</small>
+      </div>
+      <div class="module">
+        ⚡ ST Pulse
+        <small>Stories, updates and channels</small>
+      </div>
+      <div class="module">
+        💼 Business Suite
+        <small>Catalogs, quotations and orders</small>
+      </div>
+      <div class="module">
+        ✦ ST Intelligence
+        <small>AI assistance — not connected</small>
+      </div>
+      <button class="primary" id="reset" type="button">
+        Restart demo
+      </button>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Designed by Salahudin Naqshbandi<br>
+  Developed by Salahudin Tech<br>
+  Designed in Afghanistan 🇦🇫<br>
+  © 2026 Salahudin Tech<br>
+  <a href="../">Return to V0.1.0</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let avatarColor = "#2458d9";
+let light = false;
+
+function showStep(n){
+  for(let i=1;i<=4;i++){
+    $("step"+i).hidden = i !== n;
+  }
+  document.querySelectorAll(".steps span")
+    .forEach((s,i)=>s.classList.toggle("active",i<n));
+  $("stepLabel").textContent = "Step "+n+" of 4";
+  window.scrollTo(0,0);
+}
+
+$("country").addEventListener("change",()=>{
+  $("dial").textContent=
+    $("country").selectedOptions[0].dataset.code;
+});
+
+$("send").onclick=()=>{
+  $("otp").value="";
+  $("otpError").textContent="";
+  showStep(2);
+};
+
+$("otp").addEventListener("input",()=>{
+  $("otp").value=$("otp").value.replace(/[^0-9]/g,"");
+  $("otpError").textContent="";
+});
+
+$("verify").onclick=()=>{
+  if($("otp").value==="482731"){
+    $("otp").value="";
+    showStep(3);
+  }else{
+    $("otpError").textContent=
+      "Incorrect test code. Please use 482731.";
+  }
+};
+
+document.querySelectorAll(".avatar").forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll(".avatar").forEach(a=>{
+      a.setAttribute("aria-pressed","false");
+    });
+    button.setAttribute("aria-pressed","true");
+    avatarColor=button.dataset.color;
+  };
+});
+
+$("name").addEventListener("input",()=>{
+  const letter=$("name").value.trim().charAt(0).toUpperCase()||"A";
+  document.querySelectorAll(".avatar")
+    .forEach(a=>a.textContent=letter);
+  $("nameError").textContent="";
+});
+
+$("create").onclick=()=>{
+  const name=$("name").value.trim();
+  if(!name){
+    $("nameError").textContent="Enter a fictional display name.";
+    return;
+  }
+  const type=document.querySelector('input[name="type"]:checked').value;
+  $("welcomeName").textContent="Welcome, "+name;
+  $("accountDetails").textContent=
+    type+" demo · "+$("country").value;
+  $("profileAvatar").textContent=name.charAt(0).toUpperCase();
+  $("profileAvatar").style.background=avatarColor;
+  showStep(4);
+};
+
+$("back1").onclick=()=>showStep(1);
+$("back2").onclick=()=>{
+  $("otp").value="";
+  showStep(2);
+};
+$("reset").onclick=()=>location.reload();
+
+$("theme").onclick=()=>{
+  light=!light;
+  document.documentElement.dataset.theme=light?"light":"dark";
+  $("theme").textContent=light?"Dark mode":"Light mode";
+};
+
+showStep(1);
+</script>
+</body>
+</html>

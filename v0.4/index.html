@@ -1,0 +1,458 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#081426">
+<title>Salahudin Tech | Live Alpha</title>
+<style>
+:root{color-scheme:dark;--bg:#081426;--panel:#122137;--line:#293c55;--ink:#f2f6ff;--muted:#a4b6ce;--accent:#4ad1ee;--blue:#2b65f2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top,#152c4c,var(--bg) 65%);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:12px;font-weight:650}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(110deg,#245cf5,#007e9d);border:0;color:white}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+header{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.logo{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(130deg,#2859f4,#41b4ca);font-size:23px;font-weight:900;position:relative}
+.logo:after{content:"";position:absolute;left:9px;bottom:-6px;border:8px solid transparent;border-top:8px solid #3580e9;border-left:8px solid #3580e9}
+.brand{flex:1;min-width:0}
+.brand strong{display:block}
+.small,small{font-size:12px;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:18px}
+h1{font-size:27px;letter-spacing:-.7px;margin:12px 0 8px}
+p{line-height:1.55;color:var(--muted);margin:8px 0}
+.notice{padding:12px 14px;border:1px solid var(--line);background:#122138;border-radius:14px;font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:16px}
+.panel{border:1px solid var(--line);border-radius:22px;background:var(--panel);overflow:hidden}
+#login{padding:24px;max-width:440px;margin:24px auto}
+label{display:block;font-weight:650;font-size:14px;margin:15px 0 7px}
+#login button{width:100%;margin:18px 0 8px}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;background:#e8aa54;border-radius:50%}
+.dot.live{background:#55dfa1;box-shadow:0 0 8px #55dfa177}
+.chat-head{display:flex;align-items:center;gap:11px;padding:14px;border-bottom:1px solid var(--line)}
+.avatar{width:43px;height:43px;flex:none;display:grid;place-items:center;background:#2562cc;border-radius:15px;font-weight:800}
+.identity{flex:1;min-width:0;overflow-wrap:anywhere}
+#chat{display:flex;flex-direction:column}
+#messages{height:clamp(240px,48dvh,540px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#0c192b}
+.bubble{max-width:86%;align-self:flex-start;border:1px solid var(--line);background:var(--panel);padding:11px 13px;border-radius:15px 15px 15px 4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#204bac,#086683);border:0;border-radius:15px 15px 4px 15px}
+.bubble small{display:block;margin-top:7px;white-space:normal;color:#cedcf0}
+.empty{text-align:center;color:var(--muted);margin:auto}
+.compose{display:flex;align-items:flex-end;gap:8px;padding:11px}
+textarea{resize:vertical;min-height:48px;max-height:116px}
+.compose button{min-height:48px}
+#messageStatus,#loginStatus{font-size:13px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
+#messageStatus{padding:0 13px 12px}
+footer{text-align:center;padding:20px 12px;font-size:12px;color:var(--muted);line-height:1.8}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ST</div>
+<div class="brand">
+<strong>Salahudin Tech</strong>
+<small>Connect without boundaries.</small>
+</div>
+<button id="out" hidden>Sign out</button>
+</header>
+
+<main>
+<div class="small" style="letter-spacing:2px;color:var(--accent);font-weight:700">
+V0.4.0 · CLOSED ALPHA
+</div>
+<h1>Real-time messaging</h1>
+
+<div class="notice">
+Two authorized test accounts only. Use harmless test messages.
+This alpha stores messages on the server and is not end-to-end encrypted.
+No real SMS, calls or public registration.
+</div>
+
+<section class="panel" id="login">
+<h1>Welcome to ST</h1>
+<p>Sign in with your assigned test account.</p>
+
+<form id="loginForm">
+<label for="email">Test email</label>
+<input id="email" type="email" autocomplete="username" autocapitalize="off" required>
+
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+
+<button class="primary" id="loginButton" disabled>Sign in →</button>
+</form>
+
+<div id="loginStatus" role="status" aria-live="polite">Connecting…</div>
+</section>
+
+<section class="panel" id="chat" hidden>
+<div class="chat-head">
+<div class="avatar" id="avatar">ST</div>
+<div class="identity">
+<strong id="peer"></strong>
+<div class="small" id="me"></div>
+<div class="status">
+<span class="dot" id="dot"></span>
+<span id="connection">Connecting…</span>
+</div>
+</div>
+<button id="refresh" type="button">Refresh</button>
+</div>
+
+<div id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+<form id="sendForm" class="compose">
+<textarea id="message" rows="1" maxlength="2000" placeholder="Write a test message…" aria-label="Test message" required></textarea>
+<button class="primary" id="send" type="submit">Send →</button>
+</form>
+
+<div id="messageStatus" role="status"></div>
+</section>
+
+<footer>
+Designed by Salahudin Naqshbandi<br>
+Developed by Salahudin Tech<br>
+Designed in Afghanistan<br>
+© 2026 Salahudin Tech · <a href="../">Public demo</a>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+
+<script>
+"use strict";
+
+const URL_ST="https://tdccrnxoeyznglwlspiy.supabase.co";
+const KEY_ST="sb_publishable_SLRy5u-ZkxrgHzqrWw67Ng_dXuCk64b";
+
+const $=id=>document.getElementById(id);
+
+let db, account=null, channel=null, version=0,
+live=false, loading=false, queued=false;
+
+const history=new Map();
+const fields="id,sender_id,recipient_id,body,created_at";
+
+function status(isLive,text){
+  live=isLive;
+  $("dot").classList.toggle("live",isLive);
+  $("connection").textContent=text;
+}
+
+function clearChat(){
+  version++;
+  const old=channel;
+  channel=null;
+  account=null;
+  loading=false;
+  queued=false;
+  history.clear();
+
+  if(old) setTimeout(()=>db.removeChannel(old).catch(()=>{}),0);
+
+  $("messages").replaceChildren();
+  $("message").value="";
+  $("password").value="";
+  $("me").textContent="";
+  $("peer").textContent="";
+  $("messageStatus").textContent="";
+  $("send").disabled=false;
+  $("refresh").disabled=false;
+  $("chat").hidden=true;
+  $("out").hidden=true;
+  $("login").hidden=false;
+  status(false,"Not connected");
+}
+
+function add(row){
+  if(!account||!row||!row.id)return;
+  const a=account.owner_id,b=account.peer_id;
+
+  if(!((row.sender_id===a&&row.recipient_id===b)||
+      (row.sender_id===b&&row.recipient_id===a)))return;
+
+  history.set(row.id,row);
+}
+
+function render(force=false){
+  const box=$("messages");
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+
+  const ordered=[...history.values()].sort((a,b)=>
+    a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id));
+
+  const recent=ordered.slice(-100);
+  history.clear();
+
+  const fragment=document.createDocumentFragment();
+
+  if(!recent.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent="No messages yet. Say hello!";
+    fragment.append(empty);
+  }
+
+  for(const row of recent){
+    history.set(row.id,row);
+    const mine=row.sender_id===account.owner_id;
+    const bubble=document.createElement("div");
+
+    bubble.className="bubble"+(mine?" mine":"");
+    bubble.textContent=row.body;
+
+    const time=document.createElement("small");
+    time.textContent=new Date(row.created_at).toLocaleString(undefined,{
+      month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"
+    });
+
+    bubble.append(time);
+    fragment.append(bubble);
+  }
+
+  box.replaceChildren(fragment);
+  if(force||near)box.scrollTop=box.scrollHeight;
+}
+
+async function refresh(force=false){
+  if(!account)return;
+  if(loading){queued=true;return;}
+
+  const token=version;
+  loading=true;
+  $("refresh").disabled=true;
+
+  try{
+    const {data,error}=await db.from("st_alpha_messages")
+      .select(fields)
+      .order("created_at",{ascending:false})
+      .order("id",{ascending:false})
+      .limit(100);
+
+    if(token!==version||!account)return;
+    if(error)throw error;
+
+    for(const row of data)add(row);
+
+    render(force);
+    if(!live)status(false,"History synced · reconnecting");
+  }catch{
+    if(token===version&&account){
+      status(false,"Sync unavailable · retry");
+    }
+  }finally{
+    if(token===version){
+      loading=false;
+      $("refresh").disabled=false;
+      if(queued){queued=false;refresh();}
+    }
+  }
+}
+
+async function activate(session){
+  const token=++version;
+
+  const {data,error}=await db.from("st_alpha_contacts")
+    .select("owner_id,peer_id,display_name,peer_name")
+    .eq("owner_id",session.user.id)
+    .maybeSingle();
+
+  if(token!==version)return;
+
+  if(error||!data)throw new Error(
+    error?"Connection failed. Try signing in again.":
+    "This account is not authorized for the alpha."
+  );
+
+  account=data;
+
+  $("peer").textContent=data.peer_name;
+  $("me").textContent="Signed in as "+data.display_name;
+  $("avatar").textContent=data.peer_name.slice(0,1).toUpperCase();
+
+  $("login").hidden=true;
+  $("chat").hidden=false;
+  $("out").hidden=false;
+
+  status(false,"Connecting…");
+  render(true);
+
+  channel=db.channel("st-alpha-"+token)
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"st_alpha_messages"
+    },payload=>{
+      if(token===version&&account){
+        add(payload.new);
+        render();
+      }
+    })
+    .subscribe(state=>{
+      if(token!==version||!account)return;
+
+      if(state==="SUBSCRIBED"){
+        status(true,"Live updates connected");
+        refresh();
+      }else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(state)){
+        status(false,"Reconnecting · Refresh available");
+        refresh();
+      }
+    });
+
+  await refresh(true);
+}
+
+async function leave(){
+  await db.auth.signOut({scope:"local"}).then(({error})=>{
+    if(error)throw error;
+  });
+  clearChat();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!db||$("loginButton").disabled)return;
+
+  $("loginButton").disabled=true;
+  $("loginStatus").textContent="Signing in…";
+
+  try{
+    const {data,error}=await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+
+    $("password").value="";
+
+    if(error||!data.session)
+      throw new Error("Sign-in failed. Check your login or connection.");
+
+    await activate(data.session);
+    $("loginStatus").textContent="";
+
+  }catch(err){
+    try{await leave();}catch{clearChat();}
+    $("loginStatus").textContent=err.message||"Unable to connect.";
+  }finally{
+    $("password").value="";
+    $("loginButton").disabled=false;
+  }
+});
+
+$("sendForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!account||$("send").disabled)return;
+
+  const body=$("message").value.trim(),token=version;
+
+  if(!body||body.length>2000)return;
+
+  $("send").disabled=true;
+  $("messageStatus").textContent="Saving message…";
+
+  try{
+    const {data,error}=await db.from("st_alpha_messages")
+      .insert({
+        recipient_id:account.peer_id,
+        body
+      })
+      .select(fields)
+      .single();
+
+    if(token!==version||!account)return;
+    if(error)throw error;
+
+    add(data);
+    render(true);
+
+    if($("message").value.trim()===body)
+      $("message").value="";
+
+    $("messageStatus").textContent="Saved to server.";
+
+  }catch{
+    if(token===version)
+      $("messageStatus").textContent="Send not confirmed. Refresh before retrying.";
+  }finally{
+    if(token===version)$("send").disabled=false;
+  }
+});
+
+$("out").addEventListener("click",async()=>{
+  $("out").disabled=true;
+
+  try{
+    await leave();
+    $("loginStatus").textContent="Signed out.";
+  }catch{
+    $("messageStatus").textContent="Sign-out not confirmed. Please retry.";
+  }finally{
+    $("out").disabled=false;
+  }
+});
+
+$("refresh").addEventListener("click",()=>refresh());
+
+window.addEventListener("online",()=>refresh());
+window.addEventListener("offline",()=>status(false,"Offline"));
+
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)refresh();
+});
+
+setInterval(()=>{
+  if(account&&!live&&!document.hidden)refresh();
+},15000);
+
+(async()=>{
+  try{
+    if(!window.supabase)
+      throw new Error("Messaging library unavailable. Reload the page.");
+
+    db=window.supabase.createClient(URL_ST,KEY_ST,{
+      auth:{
+        storageKey:"st-alpha-v04",
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:false
+      }
+    });
+
+    db.auth.onAuthStateChange(event=>{
+      if(event==="SIGNED_OUT"){
+        clearChat();
+        $("loginStatus").textContent="Signed out.";
+      }
+    });
+
+    const {data,error}=await db.auth.getSession();
+
+    if(error)throw error;
+    if(data.session)await activate(data.session);
+
+    $("loginStatus").textContent="";
+
+  }catch{
+    if(db){
+      try{await leave();}catch{clearChat();}
+    }
+
+    $("loginStatus").textContent="Connection unavailable. Check your internet and try again.";
+  }finally{
+    $("loginButton").disabled=!db;
+  }
+})();
+</script>
+</body>
+</html>

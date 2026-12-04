@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<meta name="referrer" content="no-referrer">
+<title>ST | Chat Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#081426;--panel:#122137;--line:#293c55;--ink:#f3f7ff;--muted:#a6bad2;--cyan:#4ad1ee;--blue:#285ff4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top,#19365a,var(--bg) 60%);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:650}button:disabled{opacity:.5}
+.primary{background:linear-gradient(115deg,#285ff4,#0088a4);color:white;border:0}
+input,textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;outline:none}input:focus,textarea:focus{border-color:var(--cyan)}
+header{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.logo{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(130deg,#285ff4,#45bdd2);font-size:21px;font-weight:900}.logo:after{content:"";position:absolute;bottom:-6px;left:8px;border:7px solid transparent;border-left-color:#3580e9;border-top-color:#3580e9}
+.brand,.identity{flex:1;min-width:0;overflow-wrap:anywhere}small,.small{display:block;color:var(--muted);font-size:12px}
+main{max-width:780px;margin:auto;padding:16px}
+h1{font-size:26px;margin:9px 0 12px;letter-spacing:-.7px}p{color:var(--muted);line-height:1.55}.eyebrow{letter-spacing:2px;color:var(--cyan);font-size:11px;font-weight:800}
+.notice{color:var(--muted);font-size:12px;line-height:1.5;border:1px solid var(--line);background:#102036;padding:11px 14px;border-radius:12px;margin:0 0 15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+#login{padding:23px;margin:22px auto;max-width:440px}label{display:block;font-weight:650;margin:15px 0 6px;font-size:14px}#loginButton{width:100%;margin:16px 0 9px}
+.chat-head{display:flex;gap:10px;align-items:center;padding:13px;border-bottom:1px solid var(--line)}.avatar{width:44px;height:44px;flex:none;border-radius:15px;background:linear-gradient(130deg,#326cf4,#116c88);display:grid;place-items:center;font-size:19px;font-weight:800}
+.status{color:var(--muted);font-size:11px;display:flex;gap:6px;align-items:center;margin-top:3px}.dot{width:7px;height:7px;background:#e8aa54;border-radius:50%}.dot.live{background:#55dfa1;box-shadow:0 0 8px #55dfa177}
+#messages{height:clamp(265px,48dvh,580px);overflow-y:auto;background:#0b1729;padding:14px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.bubble{align-self:flex-start;max-width:88%;background:#16263d;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 12px;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#214cae,#086780);border:0;border-radius:16px 16px 4px 16px}
+.body{white-space:pre-wrap;line-height:1.45}.deleted .body{font-style:italic;opacity:.72}
+.quote{border-left:3px solid var(--cyan);background:#07152966;padding:6px 9px;border-radius:7px;font-size:12px;margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;color:#cfdef0;font-size:10px;margin-top:7px}.read{color:#8bf4ff;font-weight:800}.actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.actions button{font-size:11px;padding:5px 8px;border-radius:8px;background:#08142655;border:1px solid #ffffff26}
+.empty{margin:auto;color:var(--muted);text-align:center}.compose{display:flex;gap:8px;align-items:flex-end;padding:10px}.compose textarea{resize:vertical;min-height:48px;max-height:120px}.compose button{min-height:48px}
+#context{display:flex;gap:10px;align-items:center;margin:10px 10px 0;border-left:3px solid var(--cyan);padding:8px;background:#0b1729;border-radius:9px}#contextText{flex:1;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#cancelContext{padding:6px 10px}
+#messageStatus,#loginStatus{color:var(--muted);font-size:12px;min-height:18px;overflow-wrap:anywhere}#messageStatus{padding:0 12px 12px}
+footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.8;padding:22px 10px}a{color:var(--cyan)}
+
+.profile{margin:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#0b1729}
+.profile h2{margin:0 0 8px;font-size:19px}.profile select{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px}
+.switch{display:flex;align-items:center;gap:12px;font-weight:500;line-height:1.4}.switch input{width:20px;height:20px;accent-color:var(--blue)}
+.profile-actions{display:flex;gap:8px;margin-top:16px}.profile-actions button{flex:1}
+#peerActivity{color:var(--cyan);font-size:12px;min-height:17px;margin-top:3px}
+#profileStatus{font-size:12px;min-height:18px;color:var(--muted);margin-top:8px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tools button{font-size:12px;padding:9px}
+.attach-btn{width:46px;flex:none;font-size:23px;padding:0;display:grid;place-items:center;min-height:48px;color:var(--cyan)}
+.compose textarea{min-width:0;font-size:16px}.compose #send{flex:none;padding:10px 12px}.attachment-pick{display:flex;align-items:center;gap:10px;margin:10px 10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0b1729}.fileinfo{min-width:0;flex:1;overflow-wrap:anywhere}.fileinfo strong{display:block;font-size:14px}.fileicon{width:37px;height:40px;flex:none;border:1px solid #61d5ee45;border-radius:10px;display:grid;place-items:center;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.5px}.attachment-card{display:flex;align-items:center;text-align:left;gap:10px;width:100%;margin-bottom:7px;background:#07152960;border:1px solid #b1dbff36;border-radius:12px;padding:10px;font-weight:500;min-width:0}.attachment-card .open{color:#9ff1ff;font-size:11px;white-space:nowrap}.media-hint{padding:0 12px 6px;color:var(--muted);font-size:11px}.media-overlay{position:fixed;inset:0;z-index:10;background:#030a13d9;padding:16px;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain}.media-panel{width:min(100%,520px);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 70px #0008}.mediahead{display:flex;gap:10px;align-items:center;margin-bottom:12px}.mediahead h2{flex:1;font-size:18px;margin:0;overflow-wrap:anywhere}.mediahead button{flex:none}.media-content{display:grid;place-items:center;min-height:86px;background:#0b1729;border-radius:14px;overflow:hidden;padding:8px}.media-content img,.media-content video{max-width:100%;max-height:55dvh;border-radius:8px;object-fit:contain}.media-content audio{max-width:100%;width:100%}.media-content .document-label{padding:20px;text-align:center;color:var(--muted)}.save-file{display:block;text-align:center;padding:12px;margin:12px 0 0;border-radius:12px;font-weight:750;text-decoration:none}.media-state{margin-top:8px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:360px){main{padding:9px}.compose{gap:5px;padding:7px}.compose #send{padding:9px}.attach-btn{width:40px}.attachment-card{padding:8px;gap:6px}.attachment-card .open{display:none}}
+/* Chat Studio: custom ST visual identity */
+body{background:radial-gradient(ellipse at 90% 0%,#1e3d67 0,transparent 58%),#081426}
+header{position:sticky;top:0;z-index:4;backdrop-filter:blur(16px);background:#081426ed}
+#chat{border-radius:24px;box-shadow:0 20px 60px #01081770}
+.chat-head{background:linear-gradient(125deg,#152941,#102035);padding:14px}
+#messages{height:clamp(280px,58dvh,720px);background-color:#0a1729;background-image:radial-gradient(#253d584c 1px,transparent 1px);background-size:22px 22px;gap:14px}
+.bubble{flex:none;box-shadow:0 5px 15px #030b143d;max-width:90%;min-width:80px}
+.bubble.mine{background:linear-gradient(145deg,#244ba8,#086f86)}
+.inline-media{width:min(270px,65vw);max-width:100%;margin-bottom:7px;overflow:hidden;border-radius:12px;background:#07152890;border:1px solid #97c5eb30}
+.inline-media img{width:100%;height:auto;max-height:300px;object-fit:contain;display:block;background:#071528}
+.inline-media audio{width:100%;height:42px;display:block}
+.inline-media .photo-open{width:100%;border:0;background:#07152880;padding:0;display:block;border-radius:0}
+.inline-media .load-media{width:100%;min-height:84px;border:0;border-radius:0;background:linear-gradient(135deg,#102b47,#17384d);color:#bdeafa;font-size:13px}
+.inline-media .media-caption{padding:7px 9px;display:flex;gap:7px;align-items:center;justify-content:space-between;font-size:11px;color:#c0d5e9}
+.inline-media .media-caption button{font-size:11px;padding:5px 8px}
+.inline-media .voice-caption{font-weight:750;color:#8ce4fc;padding:10px 12px 3px}
+.compose{background:#122137;align-items:center;padding:11px 9px;gap:6px}
+.compose textarea{border-radius:19px;min-height:46px}
+.compose .attach-btn,.compose .mic-btn{width:40px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none;border-radius:14px;color:#7de3ff}
+.mic-btn svg{width:22px;height:22px}
+.compose #send{font-size:13px;padding:9px 10px;min-height:44px;border-radius:15px}
+.record-panel{margin:10px 10px 0;padding:12px;border:1px solid #f47e8550;background:#191e35;border-radius:14px}
+.record-info{display:flex;gap:9px;align-items:center;font-size:13px}.record-dot{width:9px;height:9px;border-radius:50%;background:#ff8585;box-shadow:0 0 12px #ff858566}.record-actions{display:flex;gap:8px;margin-top:10px}.record-actions button{flex:1}
+.draft-audio{width:calc(100% - 20px);margin:8px 10px 0}
+body.signed-in main>.eyebrow,body.signed-in main>h1{display:none}
+body.signed-in #alphaNotice{font-size:11px;margin:0 0 10px;padding:8px 10px}
+body.signed-in main{padding-top:10px}
+@media(max-width:420px){main{padding:10px}.chat-head{gap:7px;padding:11px}.tools{gap:4px}.tools button{padding:7px;font-size:11px}.compose .attach-btn,.compose .mic-btn{width:36px}.compose #send{padding:8px;font-size:12px}.compose{gap:4px}.compose textarea{padding:10px}}
+/* Lite Chat: only the conversation, independent of the browser chrome. */
+body.signed-in{height:var(--app-height,100dvh);min-height:0;overflow:hidden;background:#0b1729}
+body.signed-in>header,body.signed-in footer,body.signed-in #alphaNotice,body.signed-in .media-hint{display:none}
+body.signed-in main{height:100%;width:100%;max-width:900px;margin:0 auto;padding:0;display:flex;flex-direction:column;overflow:hidden}
+body.signed-in #chat{position:relative;display:flex;flex:1;min-height:0;flex-direction:column;border:0;border-radius:0;box-shadow:none}
+.chat-head{flex:none;padding:8px 12px;gap:9px;min-height:58px;background:#102239;border-bottom:1px solid #263d55}
+.chat-head .avatar{width:39px;height:39px;border-radius:13px;font-size:17px}
+.identity strong{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity .status{display:inline-flex;font-size:10px;margin-top:3px;vertical-align:middle}
+#peerActivity{display:inline-block;font-size:11px;min-height:0;margin:0 0 0 6px;max-width:100%;vertical-align:middle;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#chatMenu{width:42px;height:42px;padding:0;flex:none;font-size:26px;line-height:1;background:transparent;border:0}
+#chatMenuPanel{position:absolute;z-index:5;right:9px;top:58px;width:min(240px,90%);display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid var(--line);border-radius:15px;background:#14263d;box-shadow:0 12px 30px #0007}
+#chatMenuPanel button{text-align:left;font-size:14px;background:transparent;border:0;padding:12px}
+#chatMenuPanel button:hover{background:#203852}
+.menu-brand{border-bottom:1px solid var(--line);padding:8px}
+#profilePanel,#aboutPanel{flex:none;max-height:calc(var(--app-height,100dvh)*.74);overflow-y:auto;margin:8px;padding:12px}
+#messages{flex:1;min-height:0;height:auto;gap:7px;padding:9px 10px 12px;background-color:#0a182b;background-size:26px 26px}
+.bubble{min-width:0;max-width:86%;padding:7px 9px;border-radius:14px 14px 14px 4px;box-shadow:none}
+.bubble.mine{border-radius:14px 14px 4px 14px;background:linear-gradient(145deg,#244ba8,#096078)}
+.body{font-size:15px;line-height:1.35}
+.quote{padding:5px 7px;font-size:11px}
+.meta{gap:4px;font-size:10px;margin-top:3px;min-height:22px}
+.action-more{font-size:18px;border:0;background:transparent;padding:0 7px;color:inherit;min-height:26px;line-height:1}
+.actions{margin-top:3px;gap:4px}
+.actions button{font-size:12px;min-height:34px;padding:6px 9px}
+.inline-media{width:min(200px,57vw);margin:0 0 4px;border-radius:9px;background:#07152880}
+.inline-media img{width:100%;max-height:185px;object-fit:contain;display:block}
+.inline-media .load-media{min-height:48px;padding:10px;font-size:12px}
+.inline-media .voice-caption{font-size:12px;padding:4px 7px 0}
+.inline-media audio{width:100%;height:34px}
+.inline-media:has(audio),.inline-media:has(.voice-caption){width:min(235px,64vw)}
+.attachment-card{margin-bottom:4px;padding:7px;border-radius:9px}
+.compose{flex:none;gap:5px;padding:7px 8px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.compose textarea{height:44px;min-height:44px;max-height:88px;resize:none;padding:10px 12px;border-radius:19px}
+.compose .attach-btn,.compose .mic-btn{width:40px;height:44px;min-height:44px}
+.compose #send{font-size:13px;padding:9px 12px}
+#messageStatus{flex:none;min-height:0;max-height:50px;overflow:auto;padding:0 10px 5px;font-size:11px;line-height:1.3}
+#messageStatus:empty{display:none}
+#context,#attachmentPick,.record-panel{flex:none;margin:5px 8px 0;padding:7px}
+.draft-audio{flex:none;height:34px}
+#mediaOverlay{height:var(--app-height,100dvh)}
+@media(max-width:360px){.compose .attach-btn,.compose .mic-btn{width:36px}.compose #send{padding:8px}.chat-head{gap:7px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<header><div class="logo">ST</div><div class="brand"><strong>Salahudin Tech</strong><small>Connect without boundaries.</small></div></header>
+<main>
+<div class="eyebrow">V0.7.2 &#183; LITE CHAT ALPHA</div>
+<h1>Closer, wherever you are.</h1>
+<p class="notice" id="alphaNotice">Closed two-account alpha. Share non-sensitive test files only (up to 6 MB each). Text and media are stored on the server, not end-to-end encrypted or malware-scanned. Deletion hides attachments from chat; stored files and previously saved copies may remain. No SMS or calls. Activity sharing is optional. Photos may be resized for faster delivery. Large received photos and audio load only when tapped. Photos are optimized, not guaranteed original quality. Voice notes are limited to 20 seconds.</p>
+<section class="panel" id="login">
+<h1>Welcome to ST</h1><p>Use your existing test account.</p>
+<form id="loginForm">
+<label for="email">Test email</label><input id="email" type="email" autocomplete="username" autocapitalize="off" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginButton" class="primary" disabled>Sign in &#8594;</button>
+</form><div id="loginStatus" role="status">Connecting&#8230;</div>
+</section>
+<section class="panel" id="chat" hidden>
+<div class="chat-head"><div class="avatar" id="avatar">ST</div><div class="identity"><strong id="peer"></strong><div class="status"><span class="dot" id="dot"></span><span id="connection">Connecting&#8230;</span></div><div id="peerActivity">Activity unavailable</div></div><button id="chatMenu" type="button" aria-label="Chat options" aria-expanded="false">&#8942;</button></div>
+<div id="chatMenuPanel" hidden><div class="menu-brand"><strong>ST / Chat Studio</strong><small id="me"></small></div><button id="profileOpen" type="button" disabled>Profile</button><button type="button" id="refresh">Refresh</button><button id="aboutOpen" type="button">About &amp; safety</button><button id="out" type="button" hidden>Sign out</button></div>
+<section id="aboutPanel" class="profile" hidden><div class="mediahead"><h2>V0.7.2 / Lite Chat</h2><button id="aboutClose" type="button">Close</button></div><p id="signedNotice" class="small"></p><p class="small">Designed by Salahudin Naqshbandi<br>Developed by Salahudin Tech<br>Designed in Afghanistan<br>&#169; 2026 Salahudin Tech</p><p class="small"><a href="../v0.7/">Previous version</a></p></section>
+<section class="profile" id="profilePanel" hidden>
+<h2>Your profile</h2><p class="small">Only your approved contact can view this profile. Activity settings are off by default.</p>
+<form id="profileForm"><label for="displayName">Display name</label><input id="displayName" maxlength="40" required>
+<label for="color">Avatar color</label><select id="color"><option value="0">Ocean blue</option><option value="1">Emerald</option><option value="2">Violet</option><option value="3">Amber</option><option value="4">Rose</option><option value="5">Slate</option></select>
+<label class="switch"><input id="showPresence" type="checkbox">Share online status and last seen</label><label class="switch"><input id="showTyping" type="checkbox">Share typing indicator</label>
+<div class="profile-actions"><button type="button" id="profileCancel">Cancel</button><button id="profileSave" class="primary">Save profile</button></div><div role="status" id="profileStatus"></div></form></section>
+<div id="messages" role="log" aria-label="Conversation"></div>
+<div id="context" hidden><div id="contextText"></div><button id="cancelContext" type="button" aria-label="Cancel reply or edit">&#215;</button></div>
+<div id="recordPanel" class="record-panel" hidden><div class="record-info"><span id="recordDot" class="record-dot"></span><strong id="recordState" role="status">Preparing microphone...</strong></div><div class="record-actions"><button type="button" id="recordCancel">Cancel</button><button type="button" id="recordStop" class="primary" disabled>Stop</button></div></div>
+<div id="attachmentPick" class="attachment-pick" hidden><div id="pickIcon" class="fileicon">FILE</div><div class="fileinfo"><strong id="pickName"></strong><small id="pickDetails"></small></div><button id="removeAttachment" type="button" aria-label="Remove attachment">&#215;</button></div>
+<audio id="voiceDraft" class="draft-audio" controls preload="metadata" hidden></audio>
+<form id="sendForm" class="compose"><button id="attach" class="attach-btn" type="button" aria-label="Attach photo, video, audio or PDF" title="Attach file">&#65291;</button><input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/gif,video/mp4,video/quicktime,video/webm,video/x-m4v,audio/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/webm,audio/ogg,audio/aac,audio/x-m4a,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.mp4,.mov,.webm,.m4v,.m4a,.mp3,.wav,.ogg,.aac,.pdf" hidden><textarea id="message" rows="1" maxlength="2000" placeholder="Message&#8230;" aria-label="Message" required></textarea><button id="mic" class="mic-btn" type="button" aria-label="Record voice message" title="Record voice message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button><button id="send" class="primary">Send &#8594;</button></form>
+<div class="media-hint">Attach media up to 6 MB. Tap the microphone to record.</div>
+<div id="messageStatus" role="status"></div>
+</section>
+<div id="mediaOverlay" class="media-overlay" role="dialog" aria-modal="true" aria-labelledby="mediaTitle" hidden><section class="media-panel"><div class="mediahead"><h2 id="mediaTitle">Attachment</h2><button id="mediaClose" type="button" aria-label="Close attachment">Close &#215;</button></div><div id="mediaContent" class="media-content"></div><div id="mediaState" class="media-state" role="status"></div><a id="saveFile" class="primary save-file" hidden download>Save file &#8595;</a><p class="small">Only open harmless test files from your approved contact.</p></section></div>
+<footer>Designed by Salahudin Naqshbandi<br>Developed by Salahudin Tech<br>Designed in Afghanistan<br>&#169; 2026 Salahudin Tech &#183; V0.7.2</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script>
+
+"use strict";
+const $=id=>document.getElementById(id);
+const fields="id,sender_id,recipient_id,body,created_at,reply_to,edited_at,deleted_at,delivered_at,read_at,revision,media_path,media_name,media_mime,media_size";
+const rows=new Map();
+let db,account=null,channel=null,epoch=0,live=false,loading=false,queued=false,busy=false,ackBusy=false,ackTimer,mode=null,target=null;
+const profileFields="user_id,display_name,avatar_color,show_presence,show_typing,last_seen,online_until,typing_until";
+const colors=["linear-gradient(130deg,#326cf4,#116c88)","#167d70","#7051c1","#ae7522","#b94272","#476583"];
+let profiles=new Map(),profileLoading=false,profileQueued=false,profileSaving=false,activityChain=Promise.resolve(),lastTyping=0,activityPending=0;
+
+const BUCKET="st-alpha-media", MAX_FILE=6000000;
+const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/heic":"heic","image/heif":"heif","image/gif":"gif","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm","video/x-m4v":"m4v","audio/mp4":"m4a","audio/mpeg":"mp3","audio/wav":"wav","audio/x-wav":"wav","audio/webm":"webm","audio/ogg":"ogg","audio/aac":"aac","audio/x-m4a":"m4a","application/pdf":"pdf"};
+const extensionMimes={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",heic:"image/heic",heif:"image/heif",gif:"image/gif",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",m4v:"video/x-m4v",m4a:"audio/mp4",mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac",pdf:"application/pdf"};
+let attachment=null,preview=null,previewSerial=0,previewUrl=null,saveUrl=null,previewAbort=null;
+let recording=null,recordSerial=0,draftUrl=null,preparingPhoto=false;
+const inlineCache=new Map();let inlinePending=0,inlineQueued=false,lastRenderKey="";
+const MAX_INLINE=8,MAX_VOICE_SECONDS=20,MAX_AUTO_BYTES=220000;
+const bubbleNodes=new Map();
+const photoMimes=new Set(["image/jpeg","image/png","image/webp","image/heic","image/heif"]);
+function fitViewport(){const h=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty("--app-height",Math.round(h)+"px");}
+fitViewport();window.addEventListener("resize",fitViewport);window.visualViewport?.addEventListener("resize",fitViewport);
+function setMenu(open){$("chatMenuPanel").hidden=!open;$("chatMenu").setAttribute("aria-expanded",String(open));}
+$("chatMenu").addEventListener("click",()=>setMenu($("chatMenuPanel").hidden));
+for(const id of ["profileOpen","refresh","aboutOpen","out"])$(id).addEventListener("click",()=>setMenu(false));
+$("aboutOpen").addEventListener("click",()=>{$("profilePanel").hidden=true;$("signedNotice").textContent=$("alphaNotice").textContent;$("aboutPanel").hidden=false;});
+$("aboutClose").addEventListener("click",()=>{$("aboutPanel").hidden=true;});
+$("messages").addEventListener("click",()=>setMenu(false));
+let statusTimer;
+const statusObserver=new MutationObserver(()=>{clearTimeout(statusTimer);const el=$("messageStatus"),msg=el.textContent;if(/^(Attachment saved on server|Message saved on server|Message edited|Profile saved|Message removed from active chat|Attachment cleared)\./.test(msg))statusTimer=setTimeout(()=>{if(el.textContent===msg)el.textContent="";},2000);});
+statusObserver.observe($("messageStatus"),{childList:true,characterData:true,subtree:true});
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const isVoice=r=>r.media_mime?.startsWith("audio/")&&r.media_name?.startsWith("ST-voice-");
+const mediaLabel=r=>isVoice(r)?"Voice message":mediaKind(r.media_mime);
+function stopTracks(stream){for(const track of stream?.getTracks?.()||[])track.stop();}
+function releaseDraft(){if(draftUrl){URL.revokeObjectURL(draftUrl);draftUrl=null;}$("voiceDraft").removeAttribute("src");$("voiceDraft").hidden=true;}
+function cancelRecording(msg=""){
+ const rec=recording;recording=null;recordSerial++;
+ if(rec){clearInterval(rec.timer);clearTimeout(rec.limit);try{if(rec.recorder?.state!=="inactive")rec.recorder?.stop();}catch{}stopTracks(rec.stream);}
+ $("recordPanel").hidden=true;syncComposer();if(msg)$("messageStatus").textContent=msg;
+}
+function stopRecording(){
+ const rec=recording;if(!rec?.recorder||rec.recorder.state==="inactive")return;
+ clearInterval(rec.timer);clearTimeout(rec.limit);$("recordStop").disabled=true;$("recordState").textContent="Preparing recording...";
+ try{rec.recorder.stop();}catch{cancelRecording("Could not save this recording. Try again.");}
+ stopTracks(rec.stream);
+}
+async function startRecording(){
+ if(!account||busy||attachment||recording||preparingPhoto||mode==="edit")return;
+ if($("message").value.trim().length>1800){$("messageStatus").textContent="Shorten your caption first.";return;}
+ if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder||!globalThis.crypto?.randomUUID){$("messageStatus").textContent="Microphone recording is unavailable here. Open ST in Safari or Chrome over HTTPS.";return;}
+ const token=epoch,serial=++recordSerial,rec={stream:null,recorder:null,chunks:[],size:0};recording=rec;
+ $("recordPanel").hidden=false;$("recordState").textContent="Allow microphone access...";$("recordStop").disabled=true;syncComposer();
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(token!==epoch||serial!==recordSerial||recording!==rec||document.hidden){stopTracks(stream);return;}
+  rec.stream=stream;
+  const type=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type)throw new Error("Unsupported recording format.");
+  const recorder=new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:64000});rec.recorder=recorder;
+  recorder.addEventListener("dataavailable",e=>{if(recording!==rec||!e.data?.size)return;rec.size+=e.data.size;if(rec.size>MAX_FILE){cancelRecording("Recording too large. Try a shorter note.");return;}rec.chunks.push(e.data);});
+  recorder.addEventListener("error",()=>{if(recording===rec)cancelRecording("Recording failed. Try again.");});
+  recorder.addEventListener("stop",()=>{
+   stopTracks(stream);clearInterval(rec.timer);clearTimeout(rec.limit);
+   if(recording!==rec||token!==epoch||serial!==recordSerial)return;
+   recording=null;$("recordPanel").hidden=true;
+   const mime=(recorder.mimeType||type).split(";")[0].toLowerCase();
+   if(!allowedMime(mime)||!mime.startsWith("audio/")||!rec.size||rec.size>MAX_FILE){syncComposer();$("messageStatus").textContent="No usable recording. Try again.";return;}
+   const name="ST-voice-"+Date.now()+"."+extensions[mime],file=new Blob(rec.chunks,{type:mime});
+   attachment={file,mime,name,path:account.owner_id+"/"+crypto.randomUUID(),uploaded:false,frozen:null,voice:true};
+   draftUrl=URL.createObjectURL(file);$("voiceDraft").src=draftUrl;$("voiceDraft").hidden=false;syncComposer();$("messageStatus").textContent="Voice note ready. Listen, remove, or send.";
+  });
+  recorder.start();rec.started=Date.now();$("recordStop").disabled=false;$("recordState").textContent="Recording 0:00 / 0:20";
+  rec.timer=setInterval(()=>{if(recording===rec)$("recordState").textContent="Recording "+clock(Math.min(MAX_VOICE_SECONDS,Math.floor((Date.now()-rec.started)/1000)))+" / 0:20";},250);
+  rec.limit=setTimeout(stopRecording,MAX_VOICE_SECONDS*1000);
+ }catch(e){if(recording===rec)cancelRecording(e.name==="NotAllowedError"?"Microphone permission denied. Allow it in your browser settings and try again.":"Microphone unavailable. Try opening ST directly in Safari or Chrome.");else stopTracks(rec.stream);}
+}
+$("mic").addEventListener("click",startRecording);$("recordStop").addEventListener("click",stopRecording);$("recordCancel").addEventListener("click",()=>cancelRecording("Recording discarded."));
+async function optimizePhoto(file,mime){
+ if(!photoMimes.has(mime)||(file.size<=180000&&!["image/heic","image/heif"].includes(mime)))return file;
+ let image,url,canvas;
+ try{
+  if(globalThis.createImageBitmap){
+   try{image=await createImageBitmap(file);}catch{}
+  }
+  if(!image){
+   url=URL.createObjectURL(file);image=new Image();
+   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Decode timeout")),12000);image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(new Error("Decode failed"));};image.src=url;});
+  }
+  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+  if(!w||!h)return file;
+  canvas=document.createElement("canvas");
+  const opaque=["image/jpeg","image/heic","image/heif"].includes(mime);
+  let best=null;
+  for(const [limit,quality] of [[960,.73],[960,.55],[720,.55],[560,.48]]){
+   const scale=Math.min(1,limit/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   const ctx=canvas.getContext("2d");if(!ctx)break;
+   if(opaque){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   const result=await new Promise(resolve=>canvas.toBlob(resolve,opaque?"image/jpeg":"image/webp",quality));
+   if(result?.size&&allowedMime(result.type)&&(!best||result.size<best.size))best=result;
+   if(best&&best.size<=180000)break;
+  }
+  return best&&(best.size<file.size||(["image/heic","image/heif"].includes(mime)&&best.size<=MAX_FILE))?best:file;
+ }catch{return file;}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas){canvas.width=0;canvas.height=0;}}
+}
+const allowedMime=m=>typeof m==="string"&&Object.hasOwn(extensions,m);
+function mediaKind(m){return m.startsWith("image/")?"Photo":m.startsWith("video/")?"Video":m.startsWith("audio/")?"Audio":"PDF";}
+function mediaBadge(m){return {Photo:"IMG",Video:"VID",Audio:"AUD",PDF:"PDF"}[mediaKind(m)];}
+function mediaSize(n){return n<1000?n+" B":n<1000000?(n/1000).toFixed(1)+" KB":(n/1000000).toFixed(2)+" MB";}
+function safeName(name,mime){
+ let n=String(name||"attachment").replace(/[\x00-\x1f\x7f/\\]/g,"_").trim().slice(0,160)||"attachment";
+ const ext=extensions[mime]||"bin",last=n.split('.').pop().toLowerCase();
+ if(last!==ext&&!(mime==="image/jpeg"&&last==="jpeg"))n=n+"."+ext;
+ return n;
+}
+function fileMime(f){const type=String(f.type||"").toLowerCase().split(';')[0];if(allowedMime(type))return type;if(type&&type!=="application/octet-stream")return null;return extensionMimes[String(f.name).split('.').pop().toLowerCase()]||null;}
+function validMedia(r){return r&&!r.deleted_at&&allowedMime(r.media_mime)&&typeof r.media_name==="string"&&r.media_name.length>0&&Number.isInteger(Number(r.media_size))&&Number(r.media_size)>0&&Number(r.media_size)<=6291456&&typeof r.media_path==="string"&&r.media_path.startsWith(r.sender_id+"/")&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(r.media_path.slice(r.sender_id.length+1));}
+function syncComposer(){
+ const file=attachment,locked=!!file?.frozen,paused=!!recording||preparingPhoto;
+ $("attachmentPick").hidden=!file;$("message").required=!file&&!(mode==="edit"&&validMedia(rows.get(target)));
+ $("message").maxLength=file?1800:2000;$("message").placeholder=file?"Add a caption (optional)\u2026":"Message\u2026";
+ $("send").textContent=mode==="edit"?"Save":file?(locked?"Retry":file.voice?"Send voice":"Send file"):"Send \u2192";
+ $("attach").disabled=busy||paused||mode==="edit"||!!file;$("mic").disabled=$("attach").disabled;$("mic").hidden=!!file||mode==="edit";$("send").disabled=busy||paused;
+ $("message").disabled=busy||locked||paused;$("cancelContext").disabled=busy||locked||paused;$("removeAttachment").disabled=busy;
+ if(file){$("pickIcon").textContent=mediaBadge(file.mime);$("pickName").textContent=file.voice?"Voice message":file.name;$("pickDetails").textContent=mediaSize(file.file.size)+(locked?" \u00b7 Retry same attachment":" \u00b7 Ready to send");}
+}
+function clearAttachment(){releaseDraft();attachment=null;$("fileInput").value="";syncComposer();}
+$("attach").addEventListener("click",()=>{if(!account||busy||recording||preparingPhoto||mode==="edit"||attachment)return;$("fileInput").value="";$("fileInput").click();});
+$("fileInput").addEventListener("change",async()=>{
+ const f=$("fileInput").files?.[0];if(!account||busy||recording||preparingPhoto||attachment||mode==="edit"||!f)return;
+ const mime=fileMime(f);
+ if(!mime||!Number.isFinite(f.size)||f.size<=0||f.size>(photoMimes.has(mime)?20000000:MAX_FILE)){$("messageStatus").textContent=!mime?"Unsupported file. Choose a photo, video, audio file or PDF.":"Choose a nonempty file: photos up to 20 MB before optimization, other files up to 6 MB.";$("fileInput").value="";return;}
+ if($("message").value.trim().length>1800){$("messageStatus").textContent="Shorten your caption to 1,800 characters before attaching.";$("fileInput").value="";return;}
+ if(!globalThis.crypto?.randomUUID){$("messageStatus").textContent="Secure file upload is unavailable in this browser.";return;}
+ const token=epoch;let chosen=f;
+ if(photoMimes.has(mime)){preparingPhoto=true;syncComposer();$("messageStatus").textContent="Preparing smaller photo...";chosen=await optimizePhoto(f,mime);if(token!==epoch||!account)return;preparingPhoto=false;}
+ if(chosen.size>MAX_FILE){$("fileInput").value="";syncComposer();$("messageStatus").textContent="Photo is still over 6 MB. Choose a smaller photo.";return;}
+ const chosenMime=chosen===f?mime:chosen.type;
+ const name=chosenMime===mime?f.name:String(f.name||"photo").replace(/\.[^.]+$/,"")+"."+extensions[chosenMime];
+ attachment={file:chosen,mime:chosenMime,name:safeName(name,chosenMime),path:account.owner_id+"/"+crypto.randomUUID(),uploaded:false,frozen:null};
+ syncComposer();$("messageStatus").textContent=chosen!==f?"Photo optimized: "+mediaSize(f.size)+" to "+mediaSize(chosen.size)+". Ready to send.":"File selected. Tap Send file to upload.";
+});
+$("removeAttachment").addEventListener("click",()=>{
+ if(busy||!attachment)return;
+ if(attachment.frozen&&!window.confirm("Discard this pending attachment? An unconfirmed upload or sent message may still be stored on the server."))return;
+ clearAttachment();$("messageStatus").textContent="Attachment cleared.";
+});
+function discardInline(id){
+ const e=inlineCache.get(id);if(!e)return;inlineCache.delete(id);e.ctrl?.abort();
+ if(e.url)URL.revokeObjectURL(e.url);e.blob=null;e.url=null;e.node.replaceChildren();
+}
+function clearInline(){for(const id of [...inlineCache.keys()])discardInline(id);bubbleNodes.clear();lastRenderKey="";}
+function mediaEntry(r){
+ let e=inlineCache.get(r.id);
+ if(e&&e.path!==r.media_path){discardInline(r.id);e=null;}
+ if(e)return e;
+ const node=document.createElement("div");node.className="inline-media";
+ e={id:r.id,path:r.media_path,node,blob:null,url:null,ctrl:null,failed:false};
+ inlineCache.set(r.id,e);paintInline(e,r);return e;
+}
+function paintInline(e,r){
+ const n=e.node;n.replaceChildren();
+ if(r.media_mime.startsWith("audio/")){const title=document.createElement("div");title.className="voice-caption";title.textContent=mediaLabel(r);n.append(title);}
+ if(e.url){
+  if(r.media_mime.startsWith("image/")){
+   const btn=action("",()=>openMedia(r.id));btn.className="photo-open";btn.setAttribute("aria-label","Open full photo");
+   const img=document.createElement("img");img.alt="Shared photo";img.decoding="async";img.src=e.url;
+   img.addEventListener("load",()=>{const box=$("messages");if(e.followBottom){box.scrollTop=box.scrollHeight;e.followBottom=false;}});img.addEventListener("error",()=>{if(inlineCache.get(r.id)===e){e.failed=true;URL.revokeObjectURL(e.url);e.url=null;e.blob=null;paintInline(e,r);}});btn.append(img);n.append(btn);
+  }else{const audio=document.createElement("audio");audio.controls=true;audio.preload="metadata";audio.src=e.url;audio.addEventListener("error",()=>{if(inlineCache.get(r.id)===e){e.failed=true;URL.revokeObjectURL(e.url);e.url=null;e.blob=null;paintInline(e,r);}});n.append(audio);}
+ }else{
+  const b=action(e.ctrl?"Loading...":e.failed?"Retry preview":(r.media_mime.startsWith("image/")?"Load photo":"Load audio")+" / "+mediaSize(Number(r.media_size)),()=>loadInline(r.id,true));b.className="load-media";b.disabled=!!e.ctrl;n.append(b);
+ }
+ if(e.failed){const footer=document.createElement("div");footer.className="media-caption";footer.append(action("Open file",()=>openMedia(r.id)));n.append(footer);}
+}
+function nearMedia(e){const a=e.node.getBoundingClientRect(),b=$("messages").getBoundingClientRect();return a.bottom>Math.max(0,b.top)-160&&a.top<Math.min(window.innerHeight,b.bottom)+160;}
+function evictMedia(except,manual=false){
+ const loaded=[...inlineCache.values()].filter(e=>e.url&&e!==except);
+ if(loaded.length<MAX_INLINE)return true;
+ const victim=loaded.find(e=>!nearMedia(e))||(manual?loaded[0]:null);
+ if(!victim)return false;
+ URL.revokeObjectURL(victim.url);victim.url=null;victim.blob=null;victim.failed=true;
+ const r=rows.get(victim.id);if(validMedia(r))paintInline(victim,r);return true;
+}
+async function downloadPrivate(r,ctrl){
+ let timer;
+ try{
+  const result=await Promise.race([db.storage.from(BUCKET).download(r.media_path,{}, {cache:"no-store",signal:ctrl.signal}),new Promise((_,reject)=>{timer=setTimeout(()=>{ctrl.abort();reject(new Error("Timed out"));},120000);})]);
+  if(result.error||!result.data||result.data.size!==Number(r.media_size)||result.data.size>6291456)throw new Error("Unavailable");
+  return result.data;
+ }finally{clearTimeout(timer);}
+}
+async function loadInline(id,manual=false){
+ const r=rows.get(id),e=inlineCache.get(id);
+ if(!account||document.hidden||!validMedia(r)||!e||e.url||e.ctrl||!evictMedia(e,manual))return;
+ if(inlinePending>=1){if(manual)$("messageStatus").textContent="Another attachment is loading. Try again shortly.";return;}
+ const token=epoch,ctrl=new AbortController();e.ctrl=ctrl;inlinePending++;paintInline(e,r);
+ try{
+  e.promise=downloadPrivate(r,ctrl);const data=await e.promise;
+  if(token!==epoch||document.hidden||inlineCache.get(id)!==e||!validMedia(rows.get(id)))return;
+  if(!evictMedia(e,manual))return;
+  e.followBottom=$("messages").scrollHeight-$("messages").clientHeight-$("messages").scrollTop<90;e.blob=data;e.url=URL.createObjectURL(data.slice(0,data.size,r.media_mime));e.failed=false;
+ }catch{if(inlineCache.get(id)===e)e.failed=true;}
+ finally{inlinePending--;if(inlineCache.get(id)===e){e.ctrl=null;e.promise=null;paintInline(e,r);}scheduleInline();}
+}
+function scheduleInline(){
+ if(inlineQueued||!account||document.hidden||busy||preparingPhoto||recording)return;inlineQueued=true;
+ setTimeout(()=>{inlineQueued=false;if(!account||document.hidden||busy||preparingPhoto||recording)return;for(const e of [...inlineCache.values()].reverse()){if(inlinePending>=1)break;const r=rows.get(e.id);if(validMedia(r)&&Number(r.media_size)<=MAX_AUTO_BYTES&&!e.url&&!e.ctrl&&!e.failed&&nearMedia(e)){if(!evictMedia(e))break;loadInline(e.id);}}},100);
+}
+function inlineCard(r){return mediaEntry(r).node;}
+function closePreview(){
+ previewSerial++;if(previewAbort)previewAbort.abort();previewAbort=null;preview=null;
+ $("mediaOverlay").hidden=true;$("mediaContent").replaceChildren();$("mediaState").textContent="";$("saveFile").hidden=true;$("saveFile").removeAttribute("href");
+ if(previewUrl)URL.revokeObjectURL(previewUrl);if(saveUrl)URL.revokeObjectURL(saveUrl);previewUrl=saveUrl=null;
+}
+$("mediaClose").addEventListener("click",closePreview);
+$("mediaOverlay").addEventListener("click",e=>{if(e.target===$("mediaOverlay"))closePreview();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&preview)closePreview();});
+function refreshPreview(){if(!preview)return;const r=rows.get(preview.id);if(!validMedia(r)||r.media_path!==preview.path)closePreview();}
+async function openMedia(id){
+ const r=rows.get(id);if(!account||!validMedia(r))return;
+ closePreview();const token=epoch,serial=previewSerial;preview={id,path:r.media_path};
+ $("mediaTitle").textContent=r.media_name;$("mediaOverlay").hidden=false;$("mediaState").textContent="Loading private attachment\u2026";$("mediaClose").focus();
+ const ctrl=new AbortController();previewAbort=ctrl;
+ try{
+  const cached=inlineCache.get(id);const data=cached?.blob||await (cached?.promise||downloadPrivate(r,ctrl));
+  if(token!==epoch||serial!==previewSerial||!account)return;
+  if(!data||data.size!==Number(r.media_size)||data.size>6291456)throw new Error("Unavailable");
+  const current=rows.get(id);if(!validMedia(current)||current.media_path!==r.media_path){closePreview();return;}
+  const mime=r.media_mime,kind=mediaKind(mime);
+  // Decode only supported passive media, never embed arbitrary HTML or PDFs.
+  const bytes=data.slice(0,data.size,mime);let node;
+  if(kind==="Photo"){node=document.createElement("img");node.alt="Shared photo";}
+  else if(kind==="Video"){node=document.createElement("video");node.controls=true;node.playsInline=true;node.preload="metadata";}
+  else if(kind==="Audio"){node=document.createElement("audio");node.controls=true;node.preload="metadata";}
+  if(node){previewUrl=URL.createObjectURL(bytes);node.addEventListener("error",()=>{if(serial===previewSerial)$("mediaState").textContent="This format cannot be previewed on this device. Save the file instead.";});node.src=previewUrl;$("mediaContent").append(node);}
+  else {const item=document.createElement("div");item.className="document-label";item.textContent="PDF document \u00b7 Save to view in your device\u2019s document viewer.";$("mediaContent").append(item);}
+  saveUrl=URL.createObjectURL(data.slice(0,data.size,"application/octet-stream"));
+  $("saveFile").href=saveUrl;$("saveFile").download=safeName(r.media_name,mime);$("saveFile").hidden=false;$("mediaState").textContent=kind+" \u00b7 "+mediaSize(data.size)+" \u00b7 Loaded";
+ }catch{if(token===epoch&&serial===previewSerial)$("mediaState").textContent="File is unavailable or the connection is slow. Close and retry.";}
+ finally{if(serial===previewSerial)previewAbort=null;}
+}
+function mediaCard(r){if(r.media_mime.startsWith("image/")||r.media_mime.startsWith("audio/"))return inlineCard(r);const card=action("",()=>openMedia(r.id));card.className="attachment-card";const icon=document.createElement("span");icon.className="fileicon";icon.textContent=mediaBadge(r.media_mime);const info=document.createElement("span");info.className="fileinfo";const title=document.createElement("strong");title.textContent=r.media_name;const detail=document.createElement("small");detail.textContent=mediaKind(r.media_mime)+" \u00b7 "+mediaSize(Number(r.media_size));info.append(title,detail);const open=document.createElement("span");open.className="open";open.textContent="Open \u203a";card.append(icon,info,open);return card;}
+async function sendAttachment(body,token){
+ const p=attachment;if(!p)return;
+ if(!p.frozen)p.frozen={caption:body,reply:mode==="reply"?target:null};
+ syncComposer();
+ if(!p.uploaded){
+  $("messageStatus").textContent="Uploading file\u2026 Keep this page open.";
+  const {error}=await db.storage.from(BUCKET).upload(p.path,p.file,{contentType:p.mime,cacheControl:"0",upsert:false});
+  if(token!==epoch||!account)return;
+  if(error){const duplicate=String(error.statusCode||error.status||"")==="409"||/already exists|duplicate/i.test(String(error.message||error.error||""));if(!duplicate)throw new Error("Upload not confirmed. Retry the same attachment, or remove it and choose a different file.");}
+  p.uploaded=true;
+ }
+ $("messageStatus").textContent="Sending attachment\u2026";
+ const {data,error}=await db.rpc("st_alpha_send_media",{p_path:p.path,p_name:p.name,p_caption:p.frozen.caption,p_reply_to:p.frozen.reply});
+ if(token!==epoch||!account)return;
+ if(error||!data){let message="Attachment not confirmed. Retry the same file.";if(error?.message==="Unsupported file type")message="Server rejected this file type. Remove it and select a supported file.";if(error?.message==="Invalid reply")message="Reply target was removed. Remove this pending attachment, cancel the reply, then choose the file again.";if(error?.message==="File missing or exceeds size limit"){p.uploaded=false;message="Stored file not confirmed. Retry the same attachment.";}throw new Error(message);}
+ const sentId=String(data),localData=p.file;
+ clearAttachment();resetContext(true);stopTyping();$("messageStatus").textContent="Attachment saved on server.";await refresh(true);
+ const sent=rows.get(sentId),entry=inlineCache.get(sentId);
+ if(token===epoch&&entry&&validMedia(sent)&&!entry.url&&!entry.ctrl&&evictMedia(entry,true)){entry.followBottom=true;entry.blob=localData;entry.url=URL.createObjectURL(localData.slice(0,localData.size,sent.media_mime));paintInline(entry,sent);}
+}
+
+function paintProfiles(){
+ if(!account)return;
+ const mine=profiles.get(account.owner_id),peer=profiles.get(account.peer_id);
+ const name=peer?.display_name||account.peer_name;
+ $("peer").textContent=name;$("me").textContent="Signed in as "+(mine?.display_name||account.display_name);
+ $("avatar").textContent=Array.from(name)[0]?.toUpperCase()||"ST";$("avatar").style.background=colors[peer?.avatar_color]||colors[0];
+ const now=Date.now();
+ let msg=peer?"Activity not shared":"Activity unavailable";
+ if(peer?.show_typing&&Date.parse(peer.typing_until)>now)msg="Typing\u2026";
+ else if(peer?.show_presence){msg=Date.parse(peer.online_until)>now?"\u25cf Online":peer.last_seen?"Last seen "+new Date(peer.last_seen).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Offline";}
+ $("peerActivity").textContent=msg;
+ $("profileOpen").disabled=!mine;
+}
+async function refreshProfiles(){
+ if(!account)return;
+ if(profileLoading){profileQueued=true;return;}
+ const token=epoch;profileLoading=true;
+ try{
+  const {data,error}=await db.from("st_alpha_profiles").select(profileFields);
+  if(token!==epoch||!account)return;if(error)throw error;
+  profiles=new Map(data.filter(r=>[account.owner_id,account.peer_id].includes(r.user_id)).map(r=>[r.user_id,r]));
+  paintProfiles();
+ }catch{if(token===epoch&&account){profiles.clear();$("peerActivity").textContent="Activity unavailable";$("profileOpen").disabled=true;}}
+ finally{if(token===epoch){profileLoading=false;if(profileQueued){profileQueued=false;refreshProfiles();}}}
+}
+function activity(active,typing=null){
+ if(!account)return Promise.resolve();
+ const token=epoch,mine=profiles.get(account.owner_id);
+ if(!mine||(!mine.show_presence&&!mine.show_typing))return Promise.resolve();
+ if(typing===true&&!mine.show_typing)return Promise.resolve();
+ if(active&&typing===null&&activityPending)return activityChain;
+ if(active&&typing===true&&activityPending>1)return activityChain;
+ activityPending++;
+ activityChain=activityChain.catch(()=>{}).then(async()=>{
+  if(token!==epoch||!account)return;
+  if(active&&document.hidden)return;
+  const {error}=await db.rpc("st_alpha_activity",{p_active:active,p_typing:typing});if(error)throw error;
+ }).catch(()=>{}).finally(()=>{if(token===epoch)activityPending--;});
+ return activityChain;
+}
+function stopTyping(){lastTyping=0;return activity(!document.hidden,false);}
+$("profileOpen").addEventListener("click",()=>{
+ if(!account||profileSaving)return;
+ const p=profiles.get(account.owner_id);if(!p)return;
+ $("displayName").value=p.display_name;$("color").value=String(p.avatar_color);$("showPresence").checked=p.show_presence;$("showTyping").checked=p.show_typing;
+ $("profileStatus").textContent="";$("aboutPanel").hidden=true;$("profilePanel").hidden=false;
+});
+$("profileCancel").addEventListener("click",()=>{if(!profileSaving)$("profilePanel").hidden=true;});
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!account||profileSaving)return;
+ const token=epoch,name=$("displayName").value.trim();
+ if(!name||name.length>40)return;
+ profileSaving=true;$("profileSave").disabled=true;
+ try{
+  const {data,error}=await db.rpc("st_alpha_profile_save",{p_name:name,p_color:Number($("color").value),p_presence:$("showPresence").checked,p_typing:$("showTyping").checked});
+  if(token!==epoch||!account)return;if(error||data!==true)throw new Error("Unconfirmed");
+  $("profilePanel").hidden=true;$("messageStatus").textContent="Profile saved.";
+  const previous=profiles.get(account.owner_id);
+  if(previous)profiles.set(account.owner_id,{...previous,display_name:name,avatar_color:Number($("color").value),show_presence:$("showPresence").checked,show_typing:$("showTyping").checked});
+  paintProfiles();await refreshProfiles();if(token===epoch)await activity(!document.hidden,false);
+ }catch{if(token===epoch)$("profileStatus").textContent="Profile not confirmed. Try again.";}
+ finally{if(token===epoch){profileSaving=false;$("profileSave").disabled=false;}}
+});
+$("message").addEventListener("input",()=>{
+ if(!account)return;
+ if(!$("message").value.trim()){stopTyping();return;}
+ if(Date.now()-lastTyping>=2500){lastTyping=Date.now();activity(true,true);}
+});
+$("message").addEventListener("blur",stopTyping);
+function status(on,msg){live=on;$("dot").classList.toggle("live",on);$("connection").textContent=msg;}
+function setBusy(on){busy=on;$("send").disabled=on;$("out").disabled=on;syncComposer();if(!on)scheduleInline();}
+function resetContext(clear=false){mode=null;target=null;$("context").hidden=true;if(clear)$("message").value="";syncComposer();}
+function clearChat(){
+ epoch++;cancelRecording();preparingPhoto=false;clearInline();document.body.classList.remove("signed-in");clearTimeout(ackTimer);profiles.clear();profileLoading=false;profileQueued=false;profileSaving=false;activityChain=Promise.resolve();activityPending=0;lastTyping=0;$("profilePanel").hidden=true;$("aboutPanel").hidden=true;setMenu(false);$("profileSave").disabled=false;$("profileOpen").disabled=true;$("peerActivity").textContent="Activity unavailable";
+ const old=channel;channel=null;account=null;loading=false;queued=false;ackBusy=false;
+ if(old)setTimeout(()=>db.removeChannel(old).catch(()=>{}),0);
+ rows.clear();$("messages").replaceChildren();closePreview();clearAttachment();resetContext(true);setBusy(false);
+ $("password").value="";$("me").textContent="";$("peer").textContent="";$("messageStatus").textContent="";
+ $("chat").hidden=true;$("out").hidden=true;$("login").hidden=false;$("refresh").disabled=false;
+ status(false,"Not connected");
+}
+function add(r){
+ if(!account||!r||!r.id)return false;
+ const a=account.owner_id,b=account.peer_id;
+ if(!((r.sender_id===a&&r.recipient_id===b)||(r.sender_id===b&&r.recipient_id===a)))return false;
+ const old=rows.get(r.id);
+ if(old&&Number(old.revision)>=Number(r.revision))return false;
+ rows.set(r.id,r);return true;
+}
+function excerpt(r){return !r?"Earlier message":r.deleted_at?"Message deleted":validMedia(r)?mediaKind(r.media_mime)+": "+r.media_name.slice(0,90):r.body.slice(0,120);}
+function contextFor(kind,r){
+ if(busy||recording||preparingPhoto||!account||r.deleted_at||!rows.get(r.id)||rows.get(r.id).deleted_at)return;
+ if(attachment?.frozen)return;
+ if(kind==="edit"&&(r.sender_id!==account.owner_id||attachment)){if(attachment)$("messageStatus").textContent="Remove the attachment before editing an earlier message.";return;}
+ if(mode==="edit")$("message").value="";
+ mode=kind;target=r.id;$("context").hidden=false;
+ $("contextText").textContent=(kind==="edit"?"Editing: ":"Replying to: ")+excerpt(r);
+ syncComposer();
+ if(kind==="edit")$("message").value=validMedia(r)&&r.body==="[Media attachment]"?"":r.body;
+ $("message").focus();
+}
+function action(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);return b;}
+function render(force=false){
+ if(!account)return;
+ const box=$("messages"),near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+ const recent=[...rows.values()].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)).slice(-100);
+ rows.clear();for(const r of recent)rows.set(r.id,r);refreshPreview();
+ for(const [id,e] of inlineCache){const r=rows.get(id);if(!validMedia(r)||r.media_path!==e.path)discardInline(id);}
+ const renderKey=JSON.stringify(recent.map(r=>[r.id,r.revision]));
+ if(lastRenderKey===renderKey){if(force)box.scrollTop=box.scrollHeight;scheduleAck();scheduleInline();return;}
+ lastRenderKey=renderKey;
+ const ordered=[];
+ if(!recent.length){bubbleNodes.clear();const e=document.createElement("div");e.className="empty";e.textContent="Start your conversation.";ordered.push(e);}
+ for(const [id,item] of bubbleNodes)if(!rows.has(id)){item.node.remove();bubbleNodes.delete(id);}
+ for(const r of recent){
+  const mine=r.sender_id===account.owner_id;
+  const receipt=r.read_at?"\u2713\u2713 Read":r.delivered_at?"\u2713\u2713 Delivered":"\u2713 Sent";
+  const key=JSON.stringify([r.body,r.reply_to,r.reply_to?excerpt(rows.get(r.reply_to)):"",r.edited_at,r.deleted_at,r.media_path,r.media_name,r.media_mime,r.media_size]);
+  const old=bubbleNodes.get(r.id);
+  if(old&&old.key===key){const status=old.node.querySelector(".receipt");if(status){status.textContent=receipt;status.classList.toggle("read",!!r.read_at);}ordered.push(old.node);continue;}
+  const b=document.createElement("article");
+  b.className="bubble"+(mine?" mine":"")+(r.deleted_at?" deleted":"");b.dataset.mid=r.id;
+  if(r.reply_to&&!r.deleted_at){const q=document.createElement("div");q.className="quote";q.textContent=excerpt(rows.get(r.reply_to));b.append(q);}
+  if(validMedia(r))b.append(mediaCard(r));
+  const body=document.createElement("div");body.className="body";body.textContent=r.deleted_at?"Message deleted":validMedia(r)&&r.body==="[Media attachment]"?"":r.body;if(body.textContent)b.append(body);
+  const meta=document.createElement("div");meta.className="meta";
+  const t=document.createElement("span");const date=new Date(r.created_at);t.title=date.toLocaleString();t.textContent=date.toLocaleDateString()===new Date().toLocaleDateString()?date.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):date.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});meta.append(t);
+  if(r.edited_at&&!r.deleted_at)meta.append("\u00b7 Edited");
+  if(mine&&!r.deleted_at){const s=document.createElement("span");s.textContent=receipt;s.className="receipt"+(r.read_at?" read":"");meta.append(s);}
+  b.append(meta);
+  if(!r.deleted_at){
+   const bar=document.createElement("div");bar.className="actions";bar.hidden=true;
+   const more=action("\u22ef",()=>{const open=bar.hidden;bar.hidden=!open;more.setAttribute("aria-expanded",String(open));});more.className="action-more";more.setAttribute("aria-label","Message actions");more.setAttribute("aria-expanded","false");meta.append(more);
+   const run=fn=>()=>{bar.hidden=true;more.setAttribute("aria-expanded","false");fn();};
+   bar.append(action("Reply",run(()=>contextFor("reply",r))));
+   if(mine)bar.append(action(validMedia(r)?"Edit caption":"Edit",run(()=>contextFor("edit",r))),action("Delete",run(()=>removeMessage(r))));
+   if(validMedia(r))bar.append(action("Open file",run(()=>openMedia(r.id))));b.append(bar);
+  }
+  if(old)old.node.remove();bubbleNodes.set(r.id,{key,node:b});ordered.push(b);
+ }
+ for(let i=0;i<ordered.length;i++){if(box.children[i]!==ordered[i])box.insertBefore(ordered[i],box.children[i]||null);}
+ while(box.children.length>ordered.length)box.lastElementChild.remove();if(force||near)box.scrollTop=box.scrollHeight;
+ scheduleAck();scheduleInline();
+}
+async function refresh(force=false){
+ if(!account)return;
+ if(loading){queued=true;return;}
+ const token=epoch;loading=true;$("refresh").disabled=true;
+ try{
+  const {data,error}=await db.from("st_alpha_messages").select(fields).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+  if(token!==epoch||!account)return;if(error)throw error;
+  for(const r of data)add(r);render(force);
+  if(!live)status(false,"Synced \u00b7 reconnecting");
+ }catch{if(token===epoch&&account)status(false,"Sync unavailable \u00b7 refresh");}
+ finally{if(token===epoch){loading=false;$("refresh").disabled=false;if(queued){queued=false;refresh();}}}
+}
+function scheduleAck(){clearTimeout(ackTimer);if(account)ackTimer=setTimeout(acknowledge,300);}
+async function acknowledge(){
+ if(!account||ackBusy)return;
+ const token=epoch,a=account.owner_id,inbox=[...rows.values()].filter(r=>r.recipient_id===a);
+ const visible=new Set();
+ if(!document.hidden){const box=$("messages"),rect=box.getBoundingClientRect();for(const el of box.querySelectorAll("[data-mid]")){const p=el.getBoundingClientRect();if(p.bottom>Math.max(rect.top,0)&&p.top<Math.min(rect.bottom,window.innerHeight))visible.add(el.dataset.mid);}}
+ const read=inbox.filter(r=>!r.read_at&&visible.has(r.id)).map(r=>r.id);
+ const deliver=inbox.filter(r=>!r.delivered_at&&!visible.has(r.id)).map(r=>r.id);
+ if(!read.length&&!deliver.length)return;
+ ackBusy=true;
+ try{
+  if(deliver.length){const {error}=await db.rpc("st_alpha_receipt",{p_ids:deliver,p_read:false});if(error)throw error;}
+  if(token!==epoch||!account)return;
+  if(read.length){const {error}=await db.rpc("st_alpha_receipt",{p_ids:read,p_read:true});if(error)throw error;}
+  if(token===epoch&&account)await refresh();
+ }catch{}finally{if(token===epoch)ackBusy=false;}
+}
+async function activate(session){
+ const token=++epoch;
+ const {data,error}=await db.from("st_alpha_contacts").select("owner_id,peer_id,display_name,peer_name").eq("owner_id",session.user.id).maybeSingle();
+ if(token!==epoch)return;
+ if(error||!data)throw new Error(error?"Account connection failed.":"Account not approved for this alpha.");
+ account=data;$("peer").textContent=data.peer_name;$("me").textContent="Signed in as "+data.display_name;$("avatar").textContent=data.peer_name.slice(0,1).toUpperCase();
+ document.body.classList.add("signed-in");$("login").hidden=true;$("chat").hidden=false;$("out").hidden=false;status(false,"Connecting\u2026");render(true);
+ const changed=p=>{if(token===epoch&&account&&add(p.new))render();};
+ channel=db.channel("st-alpha-v072-"+token)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"st_alpha_messages"},changed)
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"st_alpha_messages"},changed)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"st_alpha_profiles"},()=>{if(token===epoch)refreshProfiles();})
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"st_alpha_profiles"},()=>{if(token===epoch)refreshProfiles();})
+ .subscribe(s=>{if(token!==epoch||!account)return;if(s==="SUBSCRIBED"){status(true,"Live connection");refresh();refreshProfiles();}else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s)){status(false,"Reconnecting\u2026");refresh();}});
+ await Promise.all([refresh(true),refreshProfiles()]);if(token===epoch)await activity(!document.hidden,false);
+}
+async function leave(){cancelRecording();await Promise.race([activity(false,false),new Promise(resolve=>setTimeout(resolve,1500))]);const {error}=await db.auth.signOut({scope:"local"});if(error)throw error;clearChat();}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db||$("loginButton").disabled)return;
+ $("loginButton").disabled=true;$("loginStatus").textContent="Signing in\u2026";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error)throw error;if(!data.session)throw new Error("No session received.");
+  await activate(data.session);$("loginStatus").textContent="";
+ }catch(e){
+  try{await leave();}catch{clearChat();}
+  $("loginStatus").textContent=e.code==="invalid_credentials"?"Incorrect test email or password.":e.code==="email_not_confirmed"?"Test email is not confirmed.":e.code?"Sign-in failed ("+e.code+").":"Sign-in or connection failed. Try again.";
+ }finally{$("password").value="";$("loginButton").disabled=false;}
+});
+$("sendForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!account||busy||recording||preparingPhoto)return;
+ const body=$("message").value.trim(),token=epoch;
+ if((!body&&!attachment&&!(mode==="edit"&&validMedia(rows.get(target))))||body.length>(attachment?1800:2000))return;
+ setBusy(true);$("messageStatus").textContent="Saving\u2026";
+ try{
+  if(attachment){await sendAttachment(body,token);return;}
+  const editing=mode==="edit";
+  const {data,error}=editing?await db.rpc("st_alpha_edit",{p_id:target,p_body:body||"[Media attachment]"}):await db.rpc("st_alpha_send",{p_body:body,p_reply_to:mode==="reply"?target:null});
+  if(token!==epoch||!account)return;if(error||!data)throw new Error("Not confirmed");
+  resetContext(true);stopTyping();$("messageStatus").textContent=editing?"Message edited.":"Message saved on server.";await refresh(true);
+ }catch(e){if(token===epoch)$("messageStatus").textContent=attachment?e.message||"Attachment not confirmed. Retry the same file.":"Change not confirmed. Refresh before retrying.";}
+ finally{if(token===epoch)setBusy(false);}
+});
+async function removeMessage(r){
+ if(!account||busy||recording||preparingPhoto||r.sender_id!==account.owner_id||r.deleted_at)return;
+ if(!window.confirm(validMedia(r)?"Remove this attachment from both chats? Stored files and saved copies may remain.":"Remove this message for both test accounts?"))return;
+ const token=epoch;setBusy(true);
+ try{
+  const {data,error}=await db.rpc("st_alpha_edit",{p_id:r.id,p_body:null});
+  if(token!==epoch||!account)return;if(error||data!==true)throw new Error("Not confirmed");
+  if(preview?.id===r.id)closePreview();if(target===r.id)resetContext(mode==="edit");$("messageStatus").textContent="Message removed from active chat.";await refresh();
+ }catch{if(token===epoch)$("messageStatus").textContent="Deletion not confirmed. Refresh and retry.";}
+ finally{if(token===epoch)setBusy(false);}
+}
+$("cancelContext").addEventListener("click",()=>{if(!busy&&!recording&&!preparingPhoto&&!attachment?.frozen){resetContext(mode==="edit");stopTyping();}});
+$("refresh").addEventListener("click",()=>{refresh();refreshProfiles();});
+$("out").addEventListener("click",async()=>{$("out").disabled=true;try{await leave();$("loginStatus").textContent="Signed out.";}catch{$("messageStatus").textContent="Sign-out not confirmed.";}finally{$("out").disabled=false;}});
+$("messages").addEventListener("scroll",()=>{scheduleAck();scheduleInline();});
+window.addEventListener("online",()=>{refresh();refreshProfiles();activity(!document.hidden,false);});window.addEventListener("offline",()=>status(false,"Offline"));
+window.addEventListener("resize",()=>{scheduleAck();scheduleInline();});window.addEventListener("scroll",scheduleInline,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(recording)cancelRecording("Recording stopped when you left ST.");closePreview();for(const a of $("messages").querySelectorAll("audio"))a.pause();activity(false,false);}else{render();refresh();refreshProfiles();activity(true,false);}});
+window.addEventListener("pagehide",()=>{cancelRecording();closePreview();clearInline();});
+let pollTick=0;setInterval(()=>{if(account&&!document.hidden){pollTick++;if(!live||pollTick%3===0){refresh();refreshProfiles();}activity(true);}},15000);
+setInterval(()=>{if(account&&!document.hidden)paintProfiles();},1000);
+(async()=>{
+ try{
+  if(!window.supabase)throw new Error("Library unavailable");
+  db=window.supabase.createClient("https://tdccrnxoeyznglwlspiy.supabase.co","sb_publishable_SLRy5u-ZkxrgHzqrWw67Ng_dXuCk64b",{auth:{storageKey:"st-alpha-v072",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  db.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT"){clearChat();$("loginStatus").textContent="Signed out.";}});
+  const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await activate(data.session);$("loginStatus").textContent="";
+ }catch{$("loginStatus").textContent="Connection unavailable. Reload or check your internet.";}
+ finally{$("loginButton").disabled=!db;}
+})();
+
+</script>
+</body>
+</html>

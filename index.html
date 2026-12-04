@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Salahudin Naqshbandi">
+<title>Salahudin Tech</title>
+<style>
+*{box-sizing:border-box}
+body{
+  --bg:#071426;
+  --card:#12243b;
+  --text:#f5f8ff;
+  --muted:#9cb0cb;
+  margin:0;
+  min-height:100dvh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.light{
+  --bg:#eef4fc;
+  --card:#ffffff;
+  --text:#10213a;
+  --muted:#50627b;
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px;
+  border-bottom:1px solid #3175bd44;
+}
+button{
+  cursor:pointer;
+  font:inherit;
+  border:0;
+  border-radius:14px;
+  padding:15px 20px;
+  color:var(--text);
+  background:var(--card);
+}
+.primary{
+  background:linear-gradient(120deg,#165dff,#008dad);
+  color:white;
+  font-weight:700;
+  width:100%;
+  box-shadow:0 10px 40px #166cff35;
+}
+main{
+  max-width:720px;
+  margin:auto;
+  padding:30px 22px;
+}
+.welcome{
+  text-align:center;
+  padding:40px 0;
+  animation:appear .7s ease;
+}
+.logo{
+  display:grid;
+  place-items:center;
+  position:relative;
+  width:112px;
+  height:112px;
+  margin:15px auto 40px;
+  background:linear-gradient(135deg,#145aff,#00b5d9);
+  border-radius:32px;
+  font-size:48px;
+  font-weight:850;
+  color:white;
+  box-shadow:0 0 65px #147dff55;
+}
+.logo:after{
+  content:"";
+  position:absolute;
+  bottom:-9px;
+  left:22px;
+  border-top:20px solid #147dff;
+  border-right:20px solid transparent;
+}
+h1{font-size:36px;letter-spacing:-1.3px}
+h2{font-size:25px}
+p{color:var(--muted);line-height:1.7}
+.tag{
+  display:inline-block;
+  border:1px solid #278aff77;
+  color:#328aff;
+  border-radius:30px;
+  padding:8px 13px;
+  font-size:11px;
+  letter-spacing:1px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin:24px 0;
+}
+.module{
+  text-align:left;
+  padding:20px;
+  border:1px solid #4086ce33;
+}
+.module strong{
+  display:block;
+  font-size:17px;
+  margin-bottom:8px;
+}
+.module small{color:var(--muted)}
+#detail{
+  background:var(--card);
+  padding:20px;
+  border-radius:16px;
+  margin-bottom:20px;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.9;
+}
+[hidden]{display:none!important}
+@keyframes appear{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(min-width:600px){
+  .grid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+<strong>ST | Salahudin Tech</strong>
+<button id="theme">Light mode</button>
+</header>
+
+<main>
+<section id="welcome" class="welcome">
+<span class="tag">V0.1.0 · PUBLIC DEMO</span>
+
+<div class="logo">ST</div>
+
+<h1>Salahudin Tech</h1>
+<h2>Connect without boundaries.</h2>
+
+<p>Communication. Business. Intelligence.</p>
+
+<button class="primary" id="start">
+Get Started →
+</button>
+
+<p>Discover the future of connected experiences.</p>
+</section>
+
+<section id="dashboard" hidden>
+<span class="tag">DEVELOPMENT PREVIEW</span>
+
+<h1>Welcome to ST</h1>
+<p>Explore our planned platform modules.</p>
+
+<div class="grid">
+
+<button class="module" data-module="Messaging">
+<strong>💬 Messaging</strong>
+<small>Private conversations and groups</small>
+</button>
+
+<button class="module" data-module="Voice and Video">
+<strong>📞 Voice &amp; Video</strong>
+<small>Global communication</small>
+</button>
+
+<button class="module" data-module="ST Pulse">
+<strong>⚡ ST Pulse</strong>
+<small>Updates, stories and channels</small>
+</button>
+
+<button class="module" data-module="Business Suite">
+<strong>💼 Business Suite</strong>
+<small>Products, catalogs and orders</small>
+</button>
+
+<button class="module" data-module="ST Intelligence">
+<strong>✦ ST Intelligence</strong>
+<small>AI-powered assistance</small>
+</button>
+
+</div>
+
+<div id="detail" aria-live="polite" hidden>
+<h2 id="moduleTitle"></h2>
+<p>This module is planned for a future release. Live services are not connected in this demonstration.</p>
+</div>
+
+<button class="primary" id="back">
+← Back to Welcome
+</button>
+</section>
+</main>
+
+<footer>
+Designed by Salahudin Naqshbandi<br>
+Developed by Salahudin Tech<br>
+Designed in Afghanistan 🇦🇫<br><br>
+© 2026 Salahudin Tech<br>
+Interactive demonstration only
+</footer>
+
+<script>
+const welcome=document.getElementById("welcome");
+const dashboard=document.getElementById("dashboard");
+const detail=document.getElementById("detail");
+const theme=document.getElementById("theme");
+
+document.getElementById("start").onclick=()=>{
+  welcome.hidden=true;
+  dashboard.hidden=false;
+  window.scrollTo(0,0);
+};
+
+document.getElementById("back").onclick=()=>{
+  dashboard.hidden=true;
+  detail.hidden=true;
+  welcome.hidden=false;
+  window.scrollTo(0,0);
+};
+
+theme.onclick=()=>{
+  const light=document.body.classList.toggle("light");
+  theme.textContent=light?"Dark mode":"Light mode";
+};
+
+document.querySelectorAll(".module").forEach(button=>{
+  button.onclick=()=>{
+    document.getElementById("moduleTitle").textContent=
+      button.dataset.module;
+    detail.hidden=false;
+    detail.scrollIntoView({block:"nearest"});
+  };
+});
+</script>
+
+</body>
+</html>
